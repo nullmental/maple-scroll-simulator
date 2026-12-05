@@ -43,11 +43,27 @@ header{background:linear-gradient(180deg,var(--sky),var(--sky2));padding-bottom:
 .items button svg{width:34px;height:34px}.items .ic{width:40px;height:40px}
 .items small{display:block;font-weight:600;color:var(--mut);font-size:12px}
 .spr{image-rendering:pixelated}
-.views{display:flex;gap:6px;margin-top:14px;background:light-dark(#ffffff80,#0b1d3399);padding:4px;border-radius:14px;width:max-content;max-width:100%}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;background:light-dark(#ffffff80,#0b1d3399);padding:4px;border-radius:14px;width:max-content;max-width:100%}
 .views button{border:0;background:none;font:700 16px Fredoka,Nunito,sans-serif;padding:6px 18px;min-height:44px;border-radius:11px;color:light-dark(#173a5e,#dfe9f5)}
 .views button[aria-selected=true]{background:var(--acc);color:#fff}
-body[data-view=single] [data-only=batch],body[data-view=batch] [data-only=single]{display:none!important}
+
 .hint{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.cost{margin:10px 0 0;font-size:14px;line-height:1.5}.cost b{font-family:Fredoka,sans-serif;font-size:16px}
+.small2{border:0;background:light-dark(#f1e5d1,#22344f);font-weight:800;padding:4px 14px;margin-top:10px;min-height:38px}
+#prices2,#prices3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+#prices2 label,#prices3 label{display:grid;font-size:13px;color:var(--mut)}#prices2 input,#prices3 input{font:16px Nunito,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--cell);color:var(--ink)}
+.ph{font-size:24px}.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
+.form label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}.form label b{font:600 18px Fredoka,sans-serif;color:var(--ink)}
+.form label:has(#goalN){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;color:var(--ink)}#goalN{width:5em}
+.big{border:0;font-size:17px;padding:8px 26px;margin-top:14px}
+.rec{margin-top:16px;border-radius:16px;padding:16px 18px;background:var(--cell);border:2px solid var(--acc)}
+.rec h4{margin:0 0 6px;font:700 20px Fredoka,sans-serif}.rec .big3{display:flex;flex-wrap:wrap;gap:10px 28px;margin:10px 0}
+.rec .big3 div b{display:block;font:700 28px Fredoka,sans-serif}.rec .big3 div span{font-size:12px;color:var(--mut)}
+.ptab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}.ptab th,.ptab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}.ptab td.n,.ptab th.n{text-align:right;white-space:nowrap}
+.ok3{color:#2f9e4a;font-weight:800}.mid3{color:#c98a00;font-weight:800}.bad3{color:#d6382b;font-weight:800}
+.steps{margin:8px 0 4px;padding-left:22px;line-height:1.6}.steps li{margin:4px 0}
+.ph2{margin:22px 0 6px;font:600 19px Fredoka,sans-serif}.rules td,.rules th{padding:5px 6px}.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--c);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.verdict{font:700 30px Fredoka,sans-serif;margin:16px 0 4px}.meter{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 14px;max-width:560px}.meter i{display:block;height:100%}
 .speed{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;font-weight:700}.speed input{flex:1 1 160px;accent-color:var(--acc);min-height:32px}.speed b{min-width:6.5em}
 .q{border-color:var(--q)!important;box-shadow:0 0 0 1px var(--q),0 0 8px var(--q)}.q .sp{filter:drop-shadow(0 0 1px var(--q)) drop-shadow(0 0 2px var(--q))}.q .b{color:var(--q)!important;text-shadow:0 0 1px #0006}
 .bag button .pf{position:absolute;bottom:2px;left:0;right:0;font-size:11px;font-weight:800;text-align:center}.bag .pf i{font-style:normal;color:#2f9e4a}.bag .pf u{text-decoration:none;color:#d6382b}
@@ -68,6 +84,8 @@ body[data-view=single] [data-only=batch],body[data-view=batch] [data-only=single
     <div class="views" role="tablist" aria-label="View">
       <button role="tab" data-view="single">Scroll one item</button>
       <button role="tab" data-view="batch">Batch &amp; statistics</button>
+      <button role="tab" data-view="plan">Budget optimizer</button>
+      <button role="tab" data-view="afford">Can I afford a 10%?</button>
     </div>
     <div class="picker"><input id="q" type="search" placeholder="Search items, e.g. Gladius" aria-label="Search items"><select id="cat" aria-label="Item category"></select><select id="job" aria-label="Job"></select><span id="pcount"></span></div>
     <div class="items" id="items" role="group" aria-label="Item"></div>
@@ -142,7 +160,7 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
 .white input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 </style>
-<main class="band" style="padding-top:18px;padding-bottom:18px">
+<main class="band" data-only="single batch" style="padding-top:18px;padding-bottom:18px">
 <div class="wrap main">
   <section class="tip" id="tip" aria-live="polite">
     <h2 id="tname"></h2>
@@ -179,6 +197,12 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
         <button class="go" id="blank">Add 1 copy</button>
       </div>
     </div>
+    <p class="cost" data-only="single" id="costLine"></p>
+    <details class="opts" data-only="single batch">
+      <summary>Prices</summary>
+      <div class="prices" id="prices2"></div>
+      <button class="small2" id="costReset">Reset cost totals</button>
+    </details>
     <details class="opts">
       <summary>Options</summary>
       <label class="white" id="forceRow"><input type="checkbox" id="force"> <span>Guaranteed pass: <b id="forceName"></b> scrolls always succeed (to recreate an item you have)</span></label>
@@ -335,6 +359,39 @@ footer{font-size:12px;color:var(--mut);text-align:center}
   </div>
 </div>
 </section>
+<section class="band" data-only="plan" style="padding-top:18px">
+<div class="wrap panel">
+  <h3 class="ph">Budget optimizer</h3>
+  <p class="note" style="margin-top:4px">Works out the best way to reach your goal before your mesos run out, using the real pass rates and your prices. At every point it picks the best move: which scroll to use next, or whether to junk the item and buy a fresh base, for example retrying the first slot with a 10% on new bases until one passes. Pick the item at the top.</p>
+  <div class="form">
+    <label>Item<b id="planItem"></b></label>
+    <label>Your mesos<input class="ctl budgetIn" type="number" min="0" step="100000"></label>
+    <label>Base item price<input class="ctl" type="number" min="0" step="1000" data-iprice="1"></label>
+    <label>Scroll type<select class="ctl" id="planFam"></select></label>
+    <label>Goal: at least +<input class="ctl" type="number" id="goalN" min="1" step="1"><span id="goalStat"></span> from scrolls</label>
+    <label>Plan for<select class="ctl" id="planObj"><option value="cheap">Spend the least on average</option><option value="safe">Highest chance within my mesos</option></select></label>
+  </div>
+  <p class="note">Scroll prices (mesos each):</p>
+  <div class="prices" id="prices3"></div>
+  <button class="go big" id="optimize">Find the best plan</button>
+  <div id="planOut"></div>
+</div>
+</section>
+<section class="band" data-only="afford" style="padding-top:18px">
+<div class="wrap panel">
+  <h3 class="ph">Can I afford to chase a 10%?</h3>
+  <p class="note" style="margin-top:4px">Each attempt is one clean base item plus one 10% scroll on its first slot. Pick the item at the top.</p>
+  <div class="form">
+    <label>Item<b id="affItem"></b></label>
+    <label>Your mesos<input class="ctl budgetIn" type="number" min="0" step="100000"></label>
+    <label>Base item price<input class="ctl" type="number" min="0" step="1000" data-iprice="1"></label>
+    <label>10% scroll price<input class="ctl" type="number" min="0" step="1000" id="affScroll"></label>
+    <label>Pass rate (%)<input class="ctl" type="number" min="1" max="100" step="1" id="affP"></label>
+    <label>Pre-scrolled item on the market (one 10% passed)<input class="ctl" type="number" min="0" step="1000" id="preP" placeholder="optional"></label>
+  </div>
+  <div id="affOut"></div>
+</div>
+</section>
 <footer class="band" style="padding-top:0">Rates follow MapleStory Classic World's grades (Lesser 100%, Intermediate 60%, Greater 10%, Chaos 10% with a 50% chance to destroy on failure); old-school mode uses pre-Big Bang 100/60/10, Dark 70/30 and White Scrolls. Item data from <a href="https://meowdb.com/msclassic/item-db/equipment">meowdb.com</a>; all item stats and icons come from that database. Your inventory is kept in this browser. Fan-made, not affiliated with Nexon.</footer>
 <script>
 {for(const t of document.querySelectorAll('button[data-tab]'))t.addEventListener('click',()=>{for(const u of document.querySelectorAll('[data-tab]')){const on=u===t;u.setAttribute('aria-selected',on);document.getElementById(u.dataset.tab).hidden=!on}});
@@ -380,7 +437,7 @@ const L=v=>v.toLocaleString();
 
 const S={view:'single',one:null,target:'all',sort:'best',selMode:false,msel:new Set(),force:{},baseMode:'0',autoJunk:true,mode:'classic',item:BYMID.get(551)??0,fam:0,tier:2,white:false,sound:true,auto:null,prices:{...PRICE0},best:{},log:[],inv:new Map(),list:[],sel:'',ses:null};
 const newSes=()=>({used:0,ok:0,fail:0,boom:0,white:0,meso:0,done:0,made:0,junk:0});
-S.ses=newSes();S.bag=new Map();S.bagSeq=0;S.spd=0;S.anim=true;
+S.ses=newSes();S.bag=new Map();S.bagSeq=0;S.spd=0;S.anim=true;S.iprice={};S.budget=0;S.goal=6;S.affP=10;S.preP=0;S.spent={items:0,scrolls:0,count:0};
 const SPEED_MS=[320,160,80,40,16,6,2];
 const blank=it=>({it,slots:ITEMS[it].slots,succ:0,dead:false,hist:'',bonus:{},adj:{},src:{}});
 const adjKeys=it=>['watk','matk'].filter(k=>ITEMS[it].base[k]);
@@ -394,16 +451,16 @@ const total=()=>{let n=0;for(const s of S.inv.values())n+=s.n;return n};
 const room=()=>CAP-total();
 function addTo(x,n){if(n<=0)return '';const k=gk(x),s=S.inv.get(k);if(s)s.n+=n;else S.inv.set(k,{...cl(x),k,n});return k}
 function take(k,n){const s=S.inv.get(k);if(!s)return;s.n-=n;if(s.n<=0)S.inv.delete(k)}
-try{const s=JSON.parse(localStorage.getItem('mss3')||'{}');for(const k of ['anim','spd','view','sort','force','baseMode','autoJunk','mode','sound','best'])if(s[k]!==undefined)S[k]=s[k];if(s.itemMid!=null&&BYMID.has(s.itemMid))S.item=BYMID.get(s.itemMid);if(s.prices)Object.assign(S.prices,s.prices);
+try{const s=JSON.parse(localStorage.getItem('mss3')||'{}');for(const k of ['iprice','budget','goal','affP','preP','spent','anim','spd','view','sort','force','baseMode','autoJunk','mode','sound','best'])if(s[k]!==undefined)S[k]=s[k];if(s.itemMid!=null&&BYMID.has(s.itemMid))S.item=BYMID.get(s.itemMid);if(s.prices)Object.assign(S.prices,s.prices);
   const fixH=h=>Array.isArray(h)?h.map(q=>String.fromCharCode(65+Math.max(0,COLS.indexOf(q.c)))+(q.ok?'1':'0')).join(''):(h||'');
   const findIt=st=>{if(st.m!=null)return BYMID.get(st.m);const nm=OLDNAMES[st.it];const j=ITEMS.findIndex(z=>z.n===nm);return j<0?undefined:j};
   if(Array.isArray(s.stacks))for(const [st,n] of s.stacks){const it=findIt(st);if(it!=null)addTo({it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:fixH(st.hist),bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}},Math.min(n,CAP))}}catch(e){}
-const saveBag=()=>{try{const a=[...S.bag.values()].sort((x,y)=>y.t-x.t).slice(0,3000).map(e=>[{m:ITEMS[e.it].mid,slots:e.slots,succ:e.succ,dead:e.dead,hist:e.hist,bonus:e.bonus,adj:e.adj,src:e.src},e.n,e.t]);localStorage.setItem('mssBag',JSON.stringify(a))}catch(e){}};
+const saveBag=()=>{try{const a=[...S.bag.values()].sort((x,y)=>y.t-x.t).slice(0,3000).map(e=>[{m:ITEMS[e.it].mid,slots:e.slots,succ:e.succ,dead:e.dead,hist:e.hist,bonus:e.bonus,adj:e.adj,src:e.src,cost:e.cost||0},e.n,e.t]);localStorage.setItem('mssBag',JSON.stringify(a))}catch(e){}};
 let lastSave=0;const saveSoon=()=>{const n=performance.now();if(n-lastSave>1500){lastSave=n;save()}};addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-const save=()=>{saveBag();const base={anim:S.anim,spd:S.spd,view:S.view,sort:S.sort,force:S.force,baseMode:S.baseMode,autoJunk:S.autoJunk,mode:S.mode,prices:S.prices,sound:S.sound,best:S.best,itemMid:ITEMS[S.item].mid};
+const save=()=>{saveBag();const base={iprice:S.iprice,budget:S.budget,goal:S.goal,affP:S.affP,preP:S.preP,spent:S.spent,anim:S.anim,spd:S.spd,view:S.view,sort:S.sort,force:S.force,baseMode:S.baseMode,autoJunk:S.autoJunk,mode:S.mode,prices:S.prices,sound:S.sound,best:S.best,itemMid:ITEMS[S.item].mid};
   try{localStorage.setItem('mss3',JSON.stringify({...base,stacks:[...S.inv.values()].map(s=>[{m:ITEMS[s.it].mid,slots:s.slots,succ:s.succ,dead:s.dead,hist:s.hist,bonus:s.bonus,adj:s.adj,src:s.src},s.n])}))}catch(e){try{localStorage.setItem('mss3',JSON.stringify(base))}catch(e2){}}};
 
-try{for(const [st,n,t] of JSON.parse(localStorage.getItem('mssBag')||'[]')){const it=BYMID.get(st.m);if(it==null)continue;const y={it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:st.hist||'',bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}};const k=bagKey(y),o=S.bag.get(k);if(o){o.n+=n;o.t=Math.max(o.t,t)}else S.bag.set(k,{...y,k,n,t});S.bagSeq=Math.max(S.bagSeq,t)}}catch(e){}
+try{for(const [st,n,t] of JSON.parse(localStorage.getItem('mssBag')||'[]')){const it=BYMID.get(st.m);if(it==null)continue;const y={it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:st.hist||'',bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}};const k=bagKey(y),o=S.bag.get(k);if(o){o.n+=n;o.t=Math.max(o.t,t);o.cost=(o.cost||0)+(st.cost||0)}else S.bag.set(k,{...y,k,n,t,cost:st.cost||0});S.bagSeq=Math.max(S.bagSeq,t)}}catch(e){}
 const passColor=n=>n>=7?'#ffd23f':n>=5?'#b36bff':n>=3?'#4aa3ff':n>=1?'#ff9f1c':'#ffffff';
 const sel=()=>S.inv.get(S.sel);
 const item=()=>ITEMS[S.item], tier=()=>TIERS[S.mode][S.tier], fam=()=>FAM[item().fams[S.fam]]||FAM[item().fams[0]];
@@ -459,7 +516,8 @@ function apply(x,t,r){
   if(r==='boom'){x.dead=true;x.hist+=hc+'0'}else if(r==='fail'){x.slots--;x.hist+=hc+'0'}
   return null;
 }
-function account(t,w,r,n,x){const s=S.ses;if(!n)return;s.used+=n;s.meso+=(S.prices[t.id]||0)*n;if(w){s.white+=n;s.meso+=(S.prices.white||0)*n}
+const iprice=it=>S.iprice[ITEMS[it].mid]||0,scost=(t,w)=>(S.prices[t.id]||0)+(w?S.prices.white||0:0);
+function account(t,w,r,n,x){const s=S.ses;if(!n)return;s.used+=n;s.meso+=(S.prices[t.id]||0)*n;if(w){s.white+=n;s.meso+=(S.prices.white||0)*n}S.spent.scrolls+=scost(t,w)*n;
   if(r==='ok')s.ok+=n;else if(r==='boom')s.boom+=n;else s.fail+=n;
   if(x&&r!=='saved'&&!x.dead&&x.slots===0){s.done+=n;const id=ITEMS[x.it].id;if((S.best[id]??-1)<x.succ)S.best[id]=x.succ}}
 function rollGroup(st,n,t,w){const c={ok:0,fail:0,boom:0,saved:0};c.ok=binom(n,pOf(t));const rest=n-c.ok;c.boom=t.b?binom(rest,t.b):0;c[w?'saved':'fail']=rest-c.boom;const outs=[];
@@ -467,11 +525,11 @@ function rollGroup(st,n,t,w){const c={ok:0,fail:0,boom:0,saved:0};c.ok=binom(n,p
   if(c.ok){if(t.chaos){for(const [x,m] of chaosOuts(st,c.ok,t))outs.push([x,m,'ok'])}else{const x=cl(st);apply(x,t,'ok');outs.push([x,c.ok,'ok'])}}
   for(const [x,m,r] of outs)account(t,w,r,m,x);return {c,outs}}
 function oneCopy(){if(!S.one||S.one.it!==S.item)S.one=Object.assign(blank(S.item),{k:'',n:1});return S.one}
-function bagPut(x){if(!x||x._saved||!x.hist)return;x._saved=true;const y=cl(x),k=bagKey(y),e=S.bag.get(k);S.bagSeq++;if(e){e.n++;e.t=S.bagSeq}else S.bag.set(k,{...y,k,n:1,t:S.bagSeq})}
+function bagPut(x){if(!x||x._saved||!x.hist)return;x._saved=true;const y=cl(x),k=bagKey(y),e=S.bag.get(k);S.bagSeq++;if(e){e.n++;e.t=S.bagSeq;e.cost=(e.cost||0)+(x.cost||0)}else S.bag.set(k,{...y,k,n:1,t:S.bagSeq,cost:x.cost||0})}
 function peekEntry(){const e=S.peek&&S.bag.get(S.peek);if(!e)S.peek=null;return e||null}
-function takePeek(){const e=peekEntry();if(!e)return false;S.peek=null;stashOne();e.n--;if(e.n<=0)S.bag.delete(e.k);S.item=e.it;S.fam=0;S.one=Object.assign(cl(e),{k:'',n:1});return true}
+function takePeek(){const e=peekEntry();if(!e)return false;S.peek=null;stashOne();const c=(e.cost||0)/e.n;e.cost=(e.cost||0)-c;e.n--;if(e.n<=0)S.bag.delete(e.k);S.item=e.it;S.fam=0;S.one=Object.assign(cl(e),{k:'',n:1,cost:c});return true}
 function stashOne(){if(S.one&&S.one.hist&&!S.one._saved)bagPut(S.one)}
-function doOne(fx=true){const x=oneCopy(),t=tier();if(x.dead||x.slots<=0)return null;const w=useWhite(),r=outcome(t,w),ch=apply(x,t,r);account(t,w,r,1,x);
+function doOne(fx=true){const x=oneCopy(),t=tier();if(x.dead||x.slots<=0)return null;const w=useWhite();if(x.cost==null){x.cost=iprice(x.it);S.spent.items+=x.cost;S.spent.count++}x.cost+=scost(t,w);const r=outcome(t,w),ch=apply(x,t,r);account(t,w,r,1,x);
   let extra='';if(ch){const p=Object.entries(ch).map(([q,v])=>`${SN[q]} ${v>=0?'+':''}${v}`);extra=p.length?' ('+p.join(', ')+')':''}
   pushLog(r,`${scrollLabel(t)} → ${ITEMS[x.it].n}${x.succ?' +'+x.succ:''}${extra}`);if(x.dead||x.slots<=0)bagPut(x);if(fx){effect(r);render()}return r}
 const pushLog=(r,txt)=>{S.log.unshift({r,txt});if(S.log.length>80)S.log.length=80};
@@ -507,7 +565,7 @@ function autoTick(now){if(!S.auto)return;const ms=SPEED_MS[S.spd]||320,sp=1000/m
 function makeBlank(){
   stopAuto();const want=Math.max(1,Math.min(CAP,Math.floor(+$('#blankN').value||1))),n=Math.min(want,room());
   if(n<=0){fullMsg();return}
-  S.ses.made+=n;select(addFresh(S.item,n));
+  S.ses.made+=n;S.spent.items+=iprice(S.item)*n;S.spent.count+=n;select(addFresh(S.item,n));
   const txt=`Made ${L(n)} blank ${item().n}${n===1?'':' copies'}${n<want?` (only room for ${L(n)})`:''}.`;snap('Made copies');pushLog('batch',txt);msg(txt);render();
 }
 const FILTERS=[['any','All of them',x=>true],['clean','Only unscrolled',x=>x.hist===''],['perfect','Only with no fails',x=>!x.hist.includes('0')],['plus1','Only +1 or better',x=>x.succ>=1]];
@@ -531,7 +589,7 @@ function scrollStacks(tg){
 // only touch the DOM when a block's markup actually changed, so a click is never lost to a re-render
 {const D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');for(const id of ['bag','bd','items','grid','fams','tiers','modes','dist','ticon','pips','tlines','kpis','log','tname']){const el=document.getElementById(id);Object.defineProperty(el,'innerHTML',{get(){return D.get.call(this)},set(v){if(this._h!==v){this._h=v;D.set.call(this,v)}}})}}
 function render(){
-  ensure();document.body.dataset.view=S.view;for(const v of $$('.views [data-view]'))v.setAttribute('aria-selected',v.dataset.view===S.view);if(S.target==='one')S.target='all';
+  ensure();document.body.dataset.view=S.view;for(const el of $$('[data-only]'))el.hidden=!el.dataset.only.split(' ').includes(S.view);for(const v of $$('.views [data-view]'))v.setAttribute('aria-selected',v.dataset.view===S.view);if(S.target==='one')S.target='all';
   const pk=S.view==='single'&&peekEntry();
   const x=pk?Object.assign(cl(pk),{k:'',n:pk.n,peek:true}):S.view==='single'?oneCopy():(sel()||Object.assign(blank(S.item),{k:'',n:0,pv:true})),it=ITEMS[x.it],t=tier();
   S.list=[...S.inv.values()].sort(rank);
@@ -596,9 +654,15 @@ function render(){
     $('#bagCount').textContent=total?`${L(total)} item${total===1?'':'s'} · ${L(dead)} destroyed · ${L(all.length)} kind${all.length===1?'':'s'}`:'';
     const tipOf=e=>{const z=ITEMS[e.it],k=mainKey(e.it),fails=e.hist.length/2-e.succ,lines=[`${z.n}${e.succ?' (+'+e.succ+')':''}${e.n>1?' ×'+L(e.n):''}`];
       if(e.dead)lines.push('Destroyed');if(k)lines.push(`${SN[k]} ${tot(e,k)} = ${z.base[k]||0} base ${(e.adj[k]||0)>=0?'+':'−'}${Math.abs(e.adj[k]||0)} roll ${(e.bonus[k]||0)>=0?'+':'−'}${Math.abs(e.bonus[k]||0)} scrolls`);
-      for(const q of ORDER)if(q!==k&&tot(e,q))lines.push(`${SN[q]} ${tot(e,q)}`);lines.push(`Scrolls passed ${e.succ}, failed ${fails}${e.slots&&!e.dead?', '+e.slots+' slots left':''}`);return esc(lines.join('\n'))};
+      for(const q of ORDER)if(q!==k&&tot(e,q))lines.push(`${SN[q]} ${tot(e,q)}`);lines.push(`Scrolls passed ${e.succ}, failed ${fails}${e.slots&&!e.dead?', '+e.slots+' slots left':''}`);if(e.cost)lines.push(`Cost: ${fmt(Math.round(e.cost/e.n))} mesos${e.n>1?' each on average':''}`);return esc(lines.join('\n'))};
     $('#bag').innerHTML=list.length?list.slice(0,300).map(e=>{const fails=e.hist.length/2-e.succ;return `<button data-bag="${esc(e.k)}" aria-pressed="${S.peek===e.k}" class="${e.dead?'d':e.succ&&S.peek!==e.k?'q':''}" style="${e.succ&&!e.dead?'--q:'+passColor(e.succ):''}" data-tip="${tipOf(e)}" aria-label="${esc(ITEMS[e.it].n)} plus ${e.succ}">${e.n>1?`<span class="c">×${cnt(e.n)}</span>`:''}${ico(ITEMS[e.it])}${e.succ?`<span class="b">+${e.succ}</span>`:''}${mainKey(e.it)&&!e.dead?`<span class="k">${power(e)}</span>`:''}<span class="pf">${e.dead?'<u>boom</u>':`<i>✓${e.succ}</i> <u>✗${fails}</u>`}</span></button>`}).join('')+(list.length>300?`<p class="empty">Showing 300 of ${L(list.length)} kinds.</p>`:''):'<p class="empty">Nothing yet. Finished items show up here.</p>';
     $('#spd').value=S.spd;const ms=SPEED_MS[S.spd];$('#spdTxt').textContent=S.spd===0?'Normal':`${ms} ms per scroll`;$('#anim').checked=S.anim}
+  if(S._pk!==S.mode+'|'+S.item)renderPrices();
+  if(S.view==='single'){const pr=iprice(S.item),c=x.peek?(x.cost||0)/Math.max(1,x.n):x.cost,sp=S.spent;
+    $('#costLine').innerHTML=(c!=null?`This item: <b>${fmt(Math.round(c))}</b> mesos (base ${fmt(pr)} + scrolls ${fmt(Math.max(0,Math.round(c-pr)))})`:`This item: not scrolled yet (the base costs ${fmt(pr)})`)+`<br>All items so far: <b>${fmt(Math.round(sp.items+sp.scrolls))}</b> mesos for ${L(sp.count)} item${sp.count===1?'':'s'} (bases ${fmt(Math.round(sp.items))} + scrolls ${fmt(Math.round(sp.scrolls))})`}
+  if(S.view==='plan'){$('#planItem').textContent=`${it.n} (${it.slots} slots)`;const pf=$('#planFam'),po=it.fams.map(f=>`<option value="${f}">${FAM[f].n}</option>`).join('');if(pf._o!==po){pf.innerHTML=po;pf._o=po;pf.value=it.fams[S.fam]||it.fams[0];$('#planOut').innerHTML=''}
+    const gk2=Object.keys(FAM[pf.value||it.fams[0]].c[0])[0];$('#goalStat').textContent=SN[gk2];const gn=$('#goalN');if(gn!==document.activeElement)gn.value=S.goal}
+  if(S.view==='afford')renderAfford();
   saveSoon();drawChart();
 }
 // attack distribution: x = attack, y = how many copies have it. Charts one item (or the selected stacks) at a time.
@@ -642,7 +706,133 @@ function drawChart(){const svg=$('#chSvg'),W=svg.clientWidth,H=svg.clientHeight;
   const tk=Object.keys(d.T).map(Number),mode=+Object.entries(d.T).sort((a,b)=>b[1]-a[1])[0][0],bz=tg.sel?null:ITEMS[tg.it].base[d.k];
   $('#chStats').textContent=`Total ${stat}: average ${d.mean.toFixed(1)}, spread ±${d.sd.toFixed(1)}, lowest ${Math.min(...tk)}, highest ${Math.max(...tk)}, most common ${mode}.${bz!=null?` Base is ${bz} in the database.`:''}`}
 new ResizeObserver(()=>drawChart()).observe($('#chFig'));$('#chStep').addEventListener('change',drawChart);$('#chItem').addEventListener('change',()=>{$('#chStep')._o='';drawChart()});
-function renderPrices(){const ids=TIERS[S.mode].map(t=>[t.id,t.n]);if(S.mode==='old')ids.push(['white','White Scroll']);$('#prices').innerHTML=ids.map(([id,n])=>`<label>${n}<input type="number" min="0" step="1000" data-price="${id}" value="${S.prices[id]}"></label>`).join('')}
+// ---- budget optimizer: exact per-item odds (DP), then thousands of simulated budgets ----
+const tenTier=()=>TIERS[S.mode].find(t=>!t.chaos&&!t.b&&t.p===.1)||TIERS[S.mode][2];
+function famBonus(f,t){const fm=FAM[f];return (S.mode==='old'&&fm.o?fm.o:fm.c)[t.lv]}
+function itemOdds(seq,f,k,price,T){let st=new Map([['0|'+price,1]]);const out=new Map(),add=(c,ok,pr)=>{const key=c+'|'+(ok?1:0);out.set(key,(out.get(key)||0)+pr)};
+  const rem=seq.map((_,i)=>seq.slice(i).reduce((a,t)=>a+(famBonus(f,t)[k]||0),0));
+  for(let i=0;i<seq.length;i++){const nx=new Map(),t=seq[i],b=famBonus(f,t)[k]||0,c1=S.prices[t.id]||0;
+    for(const [key,pr] of st){const [g,c]=key.split('|').map(Number);if(g+rem[i]<T){add(c,false,pr);continue}const c2=c+c1;
+      if(g+b>=T)add(c2,true,pr*t.p);else{const kk=(g+b)+'|'+c2;nx.set(kk,(nx.get(kk)||0)+pr*t.p)}
+      const boom=(1-t.p)*(t.b||0);if(boom)add(c2,false,pr*boom);const kk=g+'|'+c2;nx.set(kk,(nx.get(kk)||0)+pr*(1-t.p-boom))}st=nx}
+  for(const [key,pr] of st)add(+key.split('|')[1],false,pr);
+  const o=[...out].map(([key,pr])=>{const [c,ok]=key.split('|').map(Number);return {c,ok:!!ok,pr}}).filter(x=>x.pr>1e-12);let cum=0;for(const x of o)x.cum=(cum+=x.pr);
+  const q=o.filter(x=>x.ok).reduce((a,x)=>a+x.pr,0),ec=o.reduce((a,x)=>a+x.c*x.pr,0);return {o,q,ec}}
+function simBudget(od,B,minStart,R){let win=0,spentWin=0,spentAll=0,items=0;if(!od.q)return {P:0,spentWin:0,spentAll:Math.min(B,od.ec),items:0};const o=od.o,tot=o[o.length-1].cum;
+  for(let r=0;r<R;r++){let M=B,n=0,won=false;for(let g=0;g<5e5;g++){if(M<minStart)break;const u=Math.random()*tot;let lo=0,hi=o.length-1;while(lo<hi){const m=(lo+hi)>>1;if(o[m].cum<u)lo=m+1;else hi=m}const x=o[lo];if(x.c>M)break;M-=x.c;n++;if(x.ok){won=true;break}}
+    items+=n;spentAll+=B-M;if(won){win++;spentWin+=B-M}}return {P:win/R,spentWin:win?spentWin/win:0,spentAll:spentAll/R,items:items/R}}
+function planSeqs(N){const G=TIERS[S.mode].filter(t=>!t.chaos),out=[];for(const g of G)out.push(Array(N).fill(g));
+  for(const A of G)for(const B2 of G)if(A!==B2)for(let m=1;m<N;m++)out.push([...Array(m).fill(A),...Array(N-m).fill(B2)]);return out}
+const pct=t=>Math.round(t.p*100)+'%';
+function seqText(seq){const runs=[];seq.forEach((t,i)=>{const l=runs[runs.length-1];if(l&&l.t===t)l.b=i+1;else runs.push({t,a:i+1,b:i+1})});
+  return runs.map((r,j)=>`${j?'then ':''}${r.t.n}${r.t.n.includes('%')?'':' ('+pct(r.t)+')'} on slot${r.a===r.b?' '+r.a:'s '+r.a+'–'+r.b}`).join(', ')}
+// Exact best strategy for a budget (dynamic programming over mesos left, slots used and stat gained).
+// At every point it picks the move with the highest chance of reaching the goal before the mesos run out:
+// use a scroll (optionally with a White Scroll), or junk the item and buy a fresh base. Ties go to the cheaper move.
+function planActs(f,k){const w=S.prices.white||0,acts=[];for(const t of TIERS[S.mode].filter(t=>!t.chaos)){const b=famBonus(f,t)[k]||0;if(b<=0)continue;acts.push({t,b,white:false,c:S.prices[t.id]||0});if(S.mode==='old'&&w>0)acts.push({t,b,white:true,c:(S.prices[t.id]||0)+w})}return acts}
+// cheapest-on-average policy (no budget limit): finds λ = expected mesos to finish from a fresh purchase
+function costPolicy(T,f,k){const N=item().slots,price=iprice(S.item),acts=planActs(f,k),A=new Int8Array((N+1)*T),E=new Float64Array((N+2)*T);
+  const solve=lam=>{for(let i=N;i>=0;i--)for(let g=0;g<T;g++){let be=Infinity,ba=-1;if(i>0||g>0){be=lam;ba=-1}
+      if(i<N)acts.forEach((a,ai)=>{const p=a.t.p,bo=(1-p)*(a.t.b||0),rest=1-p-bo,g2=g+a.b,X=g2>=T?0:E[(i+1)*T+g2];let e;
+        if(a.white){if(rest>=1)return;e=(a.c+p*X+bo*lam)/(1-rest)}else e=a.c+p*X+bo*lam+rest*E[(i+1)*T+g];
+        if(e<be-1e-6||(Math.abs(e-be)<=1e-6&&ba>=0&&a.c<acts[ba].c)){be=e;ba=ai}});
+      if(i===0&&g===0&&ba===-1)be=Infinity;E[i*T+g]=be;A[i*T+g]=ba}return price+E[0]};
+  let lo=price,hi=Math.max(1e6,price*4);while(solve(hi)>=hi&&hi<1e18)hi*=4;if(hi>=1e18)return null;
+  for(let it=0;it<90;it++){const mid=(lo+hi)/2;if(solve(mid)>=mid)lo=mid;else hi=mid}solve(hi);return {A,cost:hi,acts}}
+function solvePolicy(T,B,f,k,units,pref){
+  const it=item(),N=it.slots,price=iprice(S.item);
+  const acts=planActs(f,k);
+  const u=Math.max(1,Math.ceil(B/units)),M=Math.floor(B/u),P0=Math.max(1,Math.ceil(price/u));for(const a of acts)a.cu=Math.max(1,Math.ceil(a.c/u));
+  const W=(N+1)*T,V=new Float64Array((M+1)*W),C=new Float64Array((M+1)*W),A=new Int8Array((M+1)*W).fill(-2),ix=(m,i,g)=>m*W+i*T+g;
+  const vno=m=>m>=P0?V[ix(m-P0,0,0)]:0,cno=m=>m>=P0?P0*u+C[ix(m-P0,0,0)]:0;
+  for(let m=0;m<=M;m++)for(let i=N;i>=0;i--)for(let g=0;g<T;g++){let bv=0,bc=0,ba=-2;
+    const cand=(v,c,a)=>{if(v>bv+1e-7||(Math.abs(v-bv)<=1e-7&&(ba===-2||c<bc))){bv=v;bc=c;ba=a}};
+    const pa=pref?pref[i*T+g]:-3,fz=pref&&((pa===-1&&(i>0||g>0)&&m>=P0)||(pa>=0&&i<N&&m>=acts[pa].cu));
+    if((i>0||g>0)&&(!fz||pa===-1))cand(vno(m),cno(m),-1);
+    if(i<N)acts.forEach((a,ai)=>{if(m<a.cu||(fz&&ai!==pa))return;const m2=m-a.cu,g2=g+a.b,p=a.t.p,bo=(1-p)*(a.t.b||0),rest=1-p-bo;
+      const vp=g2>=T?1:V[ix(m2,i+1,g2)],cp=g2>=T?0:C[ix(m2,i+1,g2)];
+      const fi=a.white?i:i+1,vf=V[ix(m2,fi,g)],cf=C[ix(m2,fi,g)];
+      cand(p*vp+bo*vno(m2)+rest*vf,a.cu*u+p*cp+bo*cno(m2)+rest*cf,ai)});
+    const j=ix(m,i,g);V[j]=bv;C[j]=bc;A[j]=ba}
+  return {acts,u,M,P0,N,T,V,C,A,ix,P:vno(M),cost:cno(M),price,B}}
+function simPolicy(sol,runs){const {acts,M,A,ix,T,u,price,B}=sol,seen=new Map();let win=0,spent=0,items=0,spentWin=0;
+  for(let r=0;r<runs;r++){let x0=B,has=false,i=0,g=0,n=0,ok=false;
+    for(let s=0;s<1e6;s++){if(!has){if(x0<price||x0<1)break;x0-=price;n++;has=true;i=0;g=0}const m=Math.min(M,Math.floor(x0/u));let a=A[ix(m,i,g)];if(a>=0&&acts[a].c>x0)a=-2;
+      const key=i+'|'+g;let e=seen.get(key);if(!e)seen.set(key,e={});e[a]=(e[a]||0)+1;
+      if(a===-2)break;if(a===-1){has=false;continue}const x=acts[a],ro=Math.random(),bo=(1-x.t.p)*(x.t.b||0);x0-=x.c;
+      if(ro<x.t.p){g+=x.b;i++;if(g>=T){ok=true;break}}else if(ro<x.t.p+bo){has=false}else if(!x.white)i++}
+    items+=n;spent+=B-x0;if(ok){win++;spentWin+=B-x0}}
+  return {P:win/runs,spent:spent/runs,spentWin:win?spentWin/win:0,items:items/runs,seen}}
+const actName=(sol,a)=>a===-1?'Junk it, buy a new base':a===-2?'Out of mesos':(()=>{const x=sol.acts[a];return `${x.t.n}${x.t.n.includes('%')?'':' '+pct(x.t)}${x.white?' + White':''}`})();
+const actShort=(sol,a)=>a===-1?'Junk':a===-2?'Stop':(()=>{const x=sol.acts[a];return (x.t.n.includes('%')?x.t.n.replace('Dark ','D'):x.t.n[0]+' '+pct(x.t))+(x.white?'+W':'')})();
+function runOptimizer(){const it=item(),N=it.slots,f=$('#planFam').value||it.fams[0],k=Object.keys(FAM[f].c[0])[0],T=S.goal,B=S.budget,price=iprice(S.item),out=$('#planOut');
+  if(!B){out.innerHTML='<p class="note">Enter how many mesos you have first.</p>';return}
+  if(!N){out.innerHTML='<p class="note">This item has no upgrade slots.</p>';return}
+  const best1=Math.max(0,...TIERS[S.mode].filter(t=>!t.chaos).map(t=>famBonus(f,t)[k]||0)),maxGain=best1*N;
+  if(T>maxGain){out.innerHTML=`<p class="note">+${T} isn't possible on this item. The most any plan can add is +${maxGain} ${SN[k]}.</p>`;return}
+  out.innerHTML='<p class="note">Working out the best strategy…</p>';
+  setTimeout(()=>{let obj='cheap';try{obj=localStorage.getItem('mssObj')||'cheap'}catch(e){}$('#planObj').value=obj;
+    const solSafe=solvePolicy(T,B,f,k,2500),cp=costPolicy(T,f,k),solCheap=cp?solvePolicy(T,B,f,k,2500,cp.A):null;
+    const simS=simPolicy(solSafe,6000),simC=solCheap?simPolicy(solCheap,6000):null;
+    // the coarse budget grid can mislead the chance-first solver on huge budgets, so the simulated result decides
+    const cheapWinsChance=simC&&simC.P>=simS.P-.003,safePick=cheapWinsChance?solCheap:solSafe;
+    const sol=obj==='cheap'&&solCheap?solCheap:safePick,sim=sol===solCheap?simC:simS,alt=sol===solCheap?(cheapWinsChance?null:solSafe):solCheap,asim=alt===solSafe?simS:alt?simC:null;
+    sol.cost=sim.spent;sol.Ps=sim.P;if(alt){alt.cost=asim.spent;alt.P=asim.P}
+    const same=alt&&Math.abs(alt.cost-sol.cost)<Math.max(1,sol.cost*.005)&&Math.abs(alt.P-sol.Ps)<.002;
+    const altLine=!alt||same?'This plan is both the cheapest on average and the one with the highest chance.':obj==='cheap'?`The highest-chance plan reaches ${(alt.P*100).toFixed(1)}% but spends ${fmt(Math.round(alt.cost))} on average, so this plan saves you about <b>${fmt(Math.max(0,Math.round(alt.cost-sol.cost)))}</b> mesos on average for ${((alt.P-sol.Ps)*100).toFixed(1)} points less chance.`:`The cheapest plan spends ${fmt(Math.round(alt.cost))} on average with a ${(alt.P*100).toFixed(1)}% chance; this plan costs about <b>${fmt(Math.max(0,Math.round(sol.cost-alt.cost)))}</b> more on average for ${((sol.Ps-alt.P)*100).toFixed(1)} points more chance.`;
+    // highest goal reachable with 90%+ (coarser money steps to stay quick)
+    let safe=0;for(let g=maxGain;g>=1;g--){const s2=g===T?sol:solvePolicy(g,B,f,k,700);if(s2.P>=.9){safe=g;break}}
+    const cls=P=>P>=.9?'ok3':P>=.5?'mid3':'bad3',word=P=>P>=.9?'Comfortable':P>=.5?'Risky':'Unlikely';
+    const top=(i,g)=>{const e=sim.seen.get(i+'|'+g);if(!e)return null;let tot=0,ba=null,bn=0;for(const a in e){tot+=e[a];if(e[a]>bn){bn=e[a];ba=+a}}return {a:ba,share:bn/tot,tot}};
+    // the main path: what to do on a clean base, after each pass, and when a scroll fails
+    const steps=[],pathT=[];let g=0;for(let i=0;i<N&&g<T;i++){const t0=top(i,g);if(!t0||t0.a<0)break;const x=sol.acts[t0.a];pathT.push(x.t);
+      const failG=top(i+1,g),failTxt=x.white?'the White Scroll keeps the slot, try again':failG?(failG.a===-1?'junk it and buy a new base':`keep going (${actName(sol,failG.a)} next)`):'keep going';
+      steps.push(`<li><b>Slot ${i+1}${g?` (at +${g})`:' (clean base)'}:</b> ${esc(actName(sol,t0.a))}.${t0.share<.9?` <span class="note">(${Math.round(t0.share*100)}% of the time; it changes as mesos run low)</span>`:''}${x.t.p>=1?` It always passes: +${g+x.b}.`:` If it passes: +${g+x.b}. If it fails: ${failTxt}${x.t.b?`. It can also destroy the item, then buy a new base`:''}.`}</li>`);g+=x.b}
+    // full rule table: slots used × stat gained so far
+    const gains=[];for(let gg=0;gg<T;gg++)gains.push(gg);const usedG=gains.filter(gg=>{for(let i=0;i<N;i++)if(top(i,gg))return true;return false});
+    const color=a=>a===-1?'#d6382b':a===-2?'#8a8a8a':['#3d8bff','#e5483b','#f4b934','#6b4bb8','#3b2a6e'][TIERS[S.mode].indexOf(sol.acts[a].t)]||'#888';
+    const table=`${S.mode==='classic'?'<p class="note">G = Greater, I = Intermediate, L = Lesser, C = Chaos.</p>':''}<table class="ptab rules"><thead><tr><th>Slots used</th>${usedG.map(gg=>`<th class="n">at +${gg}</th>`).join('')}</tr></thead><tbody>${Array.from({length:N},(_,i)=>`<tr><td>${i} of ${N}</td>${usedG.map(gg=>{const t0=top(i,gg);return t0?`<td class="n"><span class="pill" style="--c:${color(t0.a)}">${esc(actShort(sol,t0.a))}</span>${t0.share<.9?'*':''}</td>`:'<td class="n note">·</td>'}).join('')}</tr>`).join('')}</tbody></table>`;
+    out.innerHTML=`<div class="rec"><h4>${obj==='cheap'?'Cheapest':'Highest-chance'} strategy for +${T} ${SN[k]} with ${fmt(B)} mesos</h4>
+      <ol class="steps">${steps.join('')||'<li>Buy a base and scroll it.</li>'}</ol>
+      <div class="big3"><div><b class="${cls(sol.Ps)}">${(sol.Ps*100).toFixed(sol.Ps>.995||sol.Ps<.005?2:1)}%</b><span>Chance to reach +${T} before your mesos run out (${word(sol.Ps)})</span></div>
+      <div><b>${sim.spentWin?fmt(Math.round(sim.spentWin)):'—'}</b><span>Average mesos spent when it works</span></div>
+      <div><b>${fmt(Math.round(sim.spent))}</b><span>Average mesos spent overall</span></div>
+      <div><b>${sim.items.toFixed(1)}</b><span>Base items bought on average</span></div></div>
+      <p class="note" style="margin:0">${safe?`The highest goal you can reach with a 90%+ chance is <b>+${safe} ${SN[k]}</b>.`:'No goal on this item reaches a 90% chance with this budget.'} Figures come from ${L(6000)} simulated runs at your exact prices.</p>${altLine?`<p class="note" style="margin:6px 0 0">${altLine}</p>`:''}</div>
+      <h4 class="ph2">The full rulebook</h4><p class="note" style="margin-top:0">What to do next for every situation you actually reach, by slots used and ${SN[k]} gained so far. * means the move changes as your mesos run low; the most common one is shown.</p>${table}
+      <h4 class="ph2">Simple plans for comparison</h4><div id="planSimple"></div>`;
+    renderSimple(f,k,T,B,price,sol.Ps,pathT)},20)}
+const risky=t=>t.p<.5||(t.b||0)>0;
+function orderCheck(f,k,T,B,price,pathT){const N=item().slots;if(!pathT||!pathT.length||!pathT.some(risky))return '';
+  const safeT=pathT.filter(t=>!risky(t)),pad=safeT[safeT.length-1]||pathT[pathT.length-1],a=[...pathT];while(a.length<N)a.push(pad);
+  const b=[...a.filter(risky),...a.filter(t=>!risky(t))];if(a.every((t,i)=>t===b[i]))return `<p class="note">The recommended path already uses its risky scrolls first.</p>`;
+  const ev=seq=>{const od=itemOdds(seq,f,k,price,T);return {seq,od,...simBudget(od,B,price+(S.prices[seq[0].id]||0),2000),einf:od.q?od.ec/od.q:Infinity}};
+  const A=ev(a),Bb=ev(b),why=[...new Set(a)].filter(t=>t.p<1).map(t=>`${t.n} ${pct(t)}: ${fmt(S.prices[t.id]||0)} ÷ ${Math.round((1-t.p)*100)}% fail = <b>${fmt(Math.round((S.prices[t.id]||0)/(1-t.p)))}</b>`).join(' · ');
+  const better=Bb.einf<A.einf*.98;
+  return `<h4 class="ph2">Order check: risky scrolls first?</h4><table class="ptab"><thead><tr><th>Same scrolls, different order</th><th class="n">Chance within budget</th><th class="n">Cost per finished item</th></tr></thead><tbody>
+    <tr><td>Recommended order: ${esc(seqText(a))}</td><td class="n">${(A.P*100).toFixed(1)}%</td><td class="n">${A.einf<Infinity?fmt(Math.round(A.einf)):'never'}</td></tr>
+    <tr><td>Risky scrolls first: ${esc(seqText(b))}</td><td class="n">${(Bb.P*100).toFixed(1)}%</td><td class="n">${Bb.einf<Infinity?fmt(Math.round(Bb.einf)):'never'}</td></tr></tbody></table>
+    <p class="note">${better?'Here the risky-first order is cheaper; the recommended strategy also changes moves after fails, which this simple comparison leaves out.':'When every scroll has to pass, the order doesn\'t change the chance that a base finishes; it changes how much you spend on bases that fail. The cheapest order starts with the scroll that costs the least per fail it catches (price ÷ fail chance), so a dud base gets junked before you have spent much on it. Risky scrolls first wins when they are the cheaper filter, or when the plan has spare slots so a boom late would throw away scrolls you already paid for.'}</p><p class="note">${why}</p>`}
+function renderSimple(f,k,T,B,price,bestP,pathT){const N=item().slots,res=[];
+  for(const seq of TIERS[S.mode].filter(t=>!t.chaos).map(t=>Array(N).fill(t))){const od=itemOdds(seq,f,k,price,T);const first=price+(S.prices[seq[0].id]||0);res.push({seq,od,...simBudget(od,B,first,1500),einf:od.q?od.ec/od.q:Infinity})}
+  const cls=P=>P>=.9?'ok3':P>=.5?'mid3':'bad3';
+  $('#planSimple').innerHTML=orderCheck(f,k,T,B,price,pathT)+`<h4 class="ph2" style="margin-top:14px">Same scroll on every slot</h4><table class="ptab"><thead><tr><th>Same scroll on every slot (junk once the goal is out of reach)</th><th class="n">Chance within budget</th><th class="n">Expected cost</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(seqText(r.seq))}</td><td class="n ${cls(r.P)}">${(r.P*100).toFixed(1)}%</td><td class="n">${r.einf<Infinity?fmt(Math.round(r.einf)):'never'}</td></tr>`).join('')}</tbody></table>
+  <p class="note">The recommended strategy reaches ${(bestP*100).toFixed(1)}%, because it can mix scrolls and decide when to junk a base based on what has happened so far.</p>`}
+// ---- "Can I afford a 10%?" ----
+function renderAfford(){const t=tenTier(),it=item(),c=iprice(S.item)+(S.prices[t.id]||0),p=S.affP/100,B=S.budget,o=$('#affOut');
+  $('#affItem').textContent=it.n;const as=$('#affScroll');if(as!==document.activeElement)as.value=S.prices[t.id]||0;const ap=$('#affP');if(ap!==document.activeElement)ap.value=S.affP;const pp=$('#preP');if(pp!==document.activeElement)pp.value=S.preP||'';
+  if(!c||!B){o.innerHTML='<p class="note">Enter your mesos, the base item price and the 10% scroll price to see the breakdown.</p>';return}
+  const A=Math.floor(B/c),P=1-Math.pow(1-p,A),need=x=>Math.ceil(Math.log(1-x)/Math.log(1-p)),n50=need(.5),n90=need(.9),n95=need(.95);
+  const v=P>=.9?['Comfortable','ok3','#2f9e4a']:P>=.5?['Risky','mid3','#e0a100']:['Unlikely','bad3','#d6382b'],make=c/p;
+  const rows=[...new Set([1,5,n50,10,n90,n95,A].filter(x=>x>0))].sort((a,b)=>a-b);
+  o.innerHTML=`<div class="verdict ${v[1]}">${v[0]}</div><p style="margin:0">With ${fmt(B)} mesos you can afford <b>${L(A)}</b> attempt${A===1?'':'s'} at ${fmt(c)} each. Your chance of at least one pass is <b>${(P*100).toFixed(1)}%</b> (1 − ${(1-p).toFixed(2)}<sup>${L(A)}</sup>).</p>
+    <div class="meter"><i style="width:${(P*100).toFixed(1)}%;background:${v[2]}"></i></div>
+    <table class="ptab" style="max-width:640px"><thead><tr><th>Attempts</th><th class="n">Chance of at least one pass</th><th class="n">Mesos needed</th></tr></thead><tbody>${rows.map(n=>`<tr${n===A?' style="font-weight:800"':''}><td>${L(n)}${n===A?' (what you can afford)':n===n50?' (50%)':n===n90?' (90%)':n===n95?' (95%)':''}</td><td class="n">${((1-Math.pow(1-p,n))*100).toFixed(1)}%</td><td class="n">${fmt(n*c)}</td></tr>`).join('')}</tbody></table>
+    <p>To reach a <b>90%</b> chance you need <b>${n90}</b> attempts, which is <b>${fmt(n90*c)}</b> mesos${B>=n90*c?' (you have enough).':` (${fmt(n90*c-B)} more than you have).`}</p>
+    <p>On average it takes ${(1/p).toFixed(0)} attempts, so making one yourself costs about <b>${fmt(Math.round(make))}</b> mesos.${S.preP?(S.preP<make?` The pre-scrolled item at ${fmt(S.preP)} is <b class="ok3">cheaper</b> by ${fmt(Math.round(make-S.preP))}, so buying it is the better deal.`:` The pre-scrolled item at ${fmt(S.preP)} costs ${fmt(Math.round(S.preP-make))} more than making one yourself on average, but buying it is guaranteed.`):' Enter a market price for a pre-scrolled one to compare.'}</p>`}
+function renderPrices(){const ids=TIERS[S.mode].map(t=>[t.id,t.n]);if(S.mode==='old')ids.push(['white','White Scroll']);const sc=ids.map(([id,n])=>`<label>${n} scroll<input type="number" min="0" step="1000" data-price="${id}" value="${S.prices[id]}"></label>`).join('');
+  $('#prices').innerHTML=sc;$('#prices3').innerHTML=sc;$('#prices2').innerHTML=`<label>${esc(item().n)} (base item)<input type="number" min="0" step="1000" data-iprice="1" value="${iprice(S.item)}"></label>`+sc;S._pk=S.mode+'|'+S.item;
+  for(const el of $$('input[data-iprice]'))if(el!==document.activeElement)el.value=iprice(S.item);for(const el of $$('.budgetIn'))if(el!==document.activeElement)el.value=S.budget||'';}
 $('#job').innerHTML=[['all','All jobs'],['Warrior','Warrior'],['Mage','Mage'],['Bowman','Bowman'],['Thief','Thief'],['any','Any job (no requirement)']].map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('#cat').innerHTML=[['all','All items'],['own','Owned only'],['wpn','All weapons'],['arm','All armor and accessories'],...CATS.map(([c,full])=>[c,full+(/s$/.test(full)?'':'s')])].map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 function matches(i,own){const z=ITEMS[i],q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value||'all',job=$('#job').value||'all';
@@ -666,7 +856,7 @@ function simulate(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.mode){S.mode=d.mode;S.tier=Math.min(S.tier,TIERS[S.mode].length-1);S.white=false;stopAuto();renderPrices();$('#bars').innerHTML=''}
-  else if(d.view){stopAuto();S.view=d.view;$('#fx').className='';msg(d.view==='single'?'Drag a scroll onto the item to use it, or pick one and press Scroll.':'Add copies, then scroll every copy at once. The chart and stats are below.')}
+  else if(d.view){stopAuto();S.view=d.view;renderPrices();$('#fx').className='';msg(d.view==='single'?'Drag a scroll onto the item to use it, or pick one and press Scroll.':'Add copies, then scroll every copy at once. The chart and stats are below.')}
   else if(d.item){stopAuto();S.peek=null;stashOne();S.item=+d.item;S.fam=0;S.sel='';S.one=null;$('#bars').innerHTML='';ensure();if(S.view==='single')msg(`Drag a scroll onto the ${item().n} to use it.`);else if(!S.sel)msg(`Press Add to put a ${item().n} in your inventory.`)}
   else if(b.id==='newOne'){stopAuto();S.peek=null;stashOne();S.one=null;msg(`A fresh ${item().n} with all its slots.`)}
   else if((d.adj||d.adjreset)&&S.view==='single'){const x=oneCopy();if(x.dead)return;if(d.adjreset)x.adj={};else{const k=d.adj;if(tot(x,k)+(+d.d)<0)return;const v=(x.adj[k]||0)+(+d.d);if(v)x.adj[k]=v;else delete x.adj[k]}}
@@ -706,6 +896,8 @@ document.addEventListener('click',e=>{
   else if(d.bag){stopAuto();const e=S.bag.get(d.bag);if(!e)return;if(S.peek===d.bag){S.peek=null;msg('Back to your current item.')}else{S.peek=d.bag;msg(e.slots&&!e.dead?`Viewing a scrolled ${ITEMS[e.it].n}. Scroll it to keep going on it, or click it again to go back.`:`Viewing a scrolled ${ITEMS[e.it].n}. Click it again, or press New item, to go back.`)}}
   else if(b.id==='bagClear'&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Click again to clear';clearTimeout(S.armB);S.armB=setTimeout(()=>{b.classList.remove('arm');b.textContent='Clear'},3000);return}
   else if(b.id==='bagClear'){clearTimeout(S.armB);b.classList.remove('arm');b.textContent='Clear';S.bag.clear();msg('Scrolled items cleared.')}
+  else if(b.id==='costReset'){S.spent={items:0,scrolls:0,count:0};msg('Cost totals reset.')}
+  else if(b.id==='optimize'){runOptimizer();return}
   else if(b.id==='clear'){S.ses=newSes();S.log=[];S.best={}}
   else if(b.id==='sim'){simulate();return}
   else return;
@@ -716,7 +908,13 @@ $('#allFilter').addEventListener('change',()=>render());$('#spd').addEventListen
 $('#sortBy').addEventListener('change',e=>{S.sort=e.target.value;render()});
 $('#force').addEventListener('change',e=>{const t=tier();if(e.target.checked)S.force[t.id]=true;else delete S.force[t.id];$('#bars').innerHTML='';msg(e.target.checked?`${t.n} scrolls now always pass.`:`${t.n} scrolls are back to ${Math.round(t.p*100)}%.`);render()});
 $('#white').addEventListener('change',e=>{S.white=e.target.checked;render()});
-$('#prices').addEventListener('input',e=>{const id=e.target.dataset.price;if(id){S.prices[id]=Math.max(0,+e.target.value||0);render()}});
+try{$('#planObj').value=localStorage.getItem('mssObj')||'cheap'}catch(e){}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.price){S.prices[el.dataset.price]=Math.max(0,+el.value||0);for(const o of $$(`input[data-price="${el.dataset.price}"]`))if(o!==el)o.value=el.value;render()}
+  else if(el.dataset.iprice){S.iprice[ITEMS[S.item].mid]=Math.max(0,+el.value||0);for(const o of $$('input[data-iprice]'))if(o!==el)o.value=el.value;render()}
+  else if(el.classList.contains('budgetIn')){S.budget=Math.max(0,+el.value||0);for(const o of $$('.budgetIn'))if(o!==el)o.value=el.value;render()}
+  else if(el.id==='planObj'){try{localStorage.setItem('mssObj',el.value)}catch(e){}if($('#planOut').innerHTML)runOptimizer()}
+  else if(el.id==='goalN'){S.goal=Math.max(1,Math.floor(+el.value||1));render()}else if(el.id==='affP'){S.affP=Math.min(100,Math.max(1,+el.value||10));render()}
+  else if(el.id==='preP'){S.preP=Math.max(0,+el.value||0);render()}else if(el.id==='affScroll'){const t=tenTier();S.prices[t.id]=Math.max(0,+el.value||0);for(const o of $$(`input[data-price="${t.id}"]`))o.value=el.value;render()}});
 // hold Space to auto-scroll (single item tab)
 document.addEventListener('keydown',e=>{if(e.code!=='Space'||S.view!=='single'||e.target.matches('select,textarea,input:not([type=checkbox]):not([type=range])'))return;e.preventDefault();const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();if(!e.repeat)autoStart(true)},true);
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&S.spaceAuto){e.preventDefault();stopAuto();render()}},true);
