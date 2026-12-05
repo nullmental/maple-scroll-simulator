@@ -110,6 +110,12 @@ header{background:linear-gradient(180deg,var(--sky),var(--sky2));padding-bottom:
 .go{background:var(--acc)!important;color:#fff}
 .acts .go{font-size:18px;flex:1 1 140px}
 button:disabled{opacity:.45;cursor:not-allowed}
+.target{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;font-size:14px;font-weight:700}
+.seg2{display:flex;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg2 button{border:0;background:none;font-weight:800;padding:4px 12px;min-height:38px;border-radius:9px}
+.seg2 button[aria-pressed=true]{background:var(--acc);color:#fff}.seg2 button:disabled{opacity:.4}
+.target .chk{font-size:13px}
+[hidden]{display:none!important}
 details.opts{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
 details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--mut)}
 .white{display:flex;align-items:flex-start;gap:10px;margin-top:8px;font-size:14px;font-weight:600}
@@ -125,17 +131,31 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
     <div class="bd" id="bd"></div>
     <ul class="lines" id="tlines"></ul>
     <div class="slots"><span id="tslots"></span><span class="pips" id="pips"></span></div>
-    <div class="msg" id="msg">Pick a scroll and hit Scroll. Keys: S scroll, A auto, N add item, J junk.</div>
+    <div class="msg" id="msg">Pick a scroll and hit Scroll. Keys: S scroll, A auto-scroll, N add copies, J junk one copy.</div>
   </section>
 
   <section class="panel">
     <div class="fams" id="fams" role="group" aria-label="Scroll type"></div>
     <div class="tiers" id="tiers" role="group" aria-label="Scroll grade"></div>
+    <div class="target">
+      <span>Use on</span>
+      <div class="seg2" id="tgt" role="group" aria-label="What to scroll">
+        <button data-tgt="one">This copy</button><button data-tgt="all">Every copy</button><button data-tgt="sel">Selected</button>
+      </div>
+      <select class="ctl" id="allFilter" aria-label="Which copies to scroll"></select>
+      <label class="chk" id="jfRow"><input type="checkbox" id="junkFails"> Junk copies that fail</label>
+    </div>
     <div class="acts">
       <button class="go" id="go">Scroll</button>
-      <button id="auto">Auto</button>
-      <button id="finish">Finish</button>
-      <button id="newc">Add item</button>
+      <button id="auto" title="Scrolls this copy over and over, one scroll at a time, until its slots run out or it is destroyed. Press again to stop.">Auto-scroll</button>
+      <button id="finish" title="Uses up all remaining slots on this copy instantly.">Finish instantly</button>
+    </div>
+  <div class="bar2">
+      <div class="row">
+        <input class="ctl" type="number" id="blankN" min="1" max="1000000000" value="1" aria-label="How many copies to add">
+        <select class="ctl baseSel" aria-label="Base attack of new copies"></select>
+        <button class="go" id="blank">Add 1 copy</button>
+      </div>
     </div>
     <details class="opts">
       <summary>Options</summary>
@@ -150,8 +170,11 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
 <style>
 .invhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .invhead h3{font-size:22px}.invhead #invCount{color:var(--mut);font-size:13px;margin-right:auto}
+.invhead .danger{background:light-dark(#fde3df,#3a1f22);color:light-dark(#b42318,#ff9b8f);border:0;font-weight:800;padding:6px 16px}.invhead .danger.arm{background:#d6382b;color:#fff}
+.invhead .menu .pop{left:auto;right:0}
 .ctl{font:16px Nunito,sans-serif;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--cell);color:var(--ink)}
-.bar2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar2{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.bar2 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar2 #blankN{flex:1 1 8em;min-width:7em}.bar2 .baseSel{flex:1 1 12em}
 .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:700}
 .grp input[type=number]{width:8.5em}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
@@ -166,14 +189,14 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
 .menu .pop button:hover{background:var(--cell)}
 .menu .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .menu .pop .chk{padding:4px 16px}
-.dist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)}
-.chip{display:inline-flex;gap:6px;align-items:baseline;background:var(--cell);border-radius:99px;padding:3px 10px}
-.chip b{font:700 13px Fredoka,sans-serif;color:var(--acc)}.chip strong{font:600 14px Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.chip span{display:none}
+.dist{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font:700 16px Nunito,sans-serif;color:var(--ink)}
+.chip{display:inline-flex;gap:8px;align-items:baseline;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.chip b{font:700 18px Fredoka,sans-serif;color:var(--acc)}.chip strong{font:600 22px Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.chip span{display:none}
 .chip.zero{opacity:.45}.chip.bm b{color:var(--bad)}
 .selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px;font-size:14px}
 .selbar button{border:0;padding:4px 14px;font-weight:800;background:light-dark(#f1e5d1,#22344f);min-height:38px}
 .selbar button[aria-pressed=true]{background:#2a86c8;color:#fff}
-.selbar #selScroll:disabled,.selbar #selJunk:disabled,.selbar #selNone:disabled{display:none}
+.selbar #selJunk:disabled,.selbar #selNone:disabled{display:none}
 #selInfo{color:var(--mut);flex:1 1 200px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .grid button{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--cell);padding:6px;display:grid;place-items:center}
@@ -188,25 +211,12 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
 .grid .other{opacity:.55}
 .grid button.ms{border:2px solid #2a86c8;box-shadow:0 0 0 3px #2a86c855;background:light-dark(#e8f4ff,#14304f)}
 .grid .ck{position:absolute;bottom:18px;right:4px;width:18px;height:18px;border-radius:5px;background:#2a86c8;color:#fff;font-size:12px;display:grid;place-items:center}
-.empty{color:var(--mut);font-size:14px;padding:16px 0}
+.empty{color:var(--mut);font-size:14px;padding:16px 0;grid-column:1/-1}
 </style>
 <section class="band" style="padding-top:0;padding-bottom:18px">
 <div class="wrap panel">
   <div class="invhead">
     <h3>Inventory</h3><span id="invCount"></span>
-    <select class="ctl" id="sortBy" aria-label="Sort inventory"><option value="best">Sort: best scrolled</option><option value="atk">Sort: highest attack</option><option value="atkLow">Sort: lowest attack</option><option value="count">Sort: biggest stacks</option><option value="slots">Sort: most slots left</option></select>
-  </div>
-  <div class="bar2">
-    <div class="grp">
-      <input class="ctl" type="number" id="blankN" min="1" max="1000000000" value="1000000" aria-label="How many blank copies">
-      <select class="ctl baseSel" aria-label="Base attack of new copies"></select>
-      <button class="go" id="blank">Make copies</button>
-    </div>
-    <div class="grp">
-      <select class="ctl" id="allFilter" aria-label="Which copies to scroll"></select>
-      <button class="go" id="all">Scroll all</button>
-      <label class="chk"><input type="checkbox" id="junkFails" checked> junk fails</label>
-    </div>
     <details class="menu">
       <summary>Junk ▾</summary>
       <div class="pop">
@@ -219,13 +229,13 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
       </div>
     </details>
     <button id="clearInv" class="danger">Empty inventory</button>
+    <select class="ctl" id="sortBy" aria-label="Sort inventory"><option value="best">Sort: best scrolled</option><option value="atk">Sort: highest attack</option><option value="atkLow">Sort: lowest attack</option><option value="count">Sort: biggest stacks</option><option value="slots">Sort: most slots left</option></select>
   </div>
   <div class="dist" id="dist" aria-label="Copies by passed scrolls"></div>
   <div class="selbar">
     <button id="selMode" aria-pressed="false">Select</button>
     <button id="selAll">Select all</button>
     <span id="selInfo"></span>
-    <button class="go" id="selScroll">Scroll selected</button>
     <button id="selJunk">Junk selected</button>
     <button id="selNone">Clear</button>
   </div>
@@ -332,7 +342,7 @@ const fmt=n=>n>=1e12?(n/1e12).toFixed(2)+'t':n>=1e9?(n/1e9).toFixed(2)+'b':n>=1e
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=v=>v.toLocaleString();
 
-const S={sort:'best',selMode:false,msel:new Set(),force:{},baseMode:'0',autoJunk:true,mode:'classic',item:BYMID.get(551)??0,fam:0,tier:2,white:false,sound:true,auto:null,prices:{...PRICE0},best:{},log:[],inv:new Map(),list:[],sel:'',ses:null};
+const S={target:'one',sort:'best',selMode:false,msel:new Set(),force:{},baseMode:'0',autoJunk:true,mode:'classic',item:BYMID.get(551)??0,fam:0,tier:2,white:false,sound:true,auto:null,prices:{...PRICE0},best:{},log:[],inv:new Map(),list:[],sel:'',ses:null};
 const newSes=()=>({used:0,ok:0,fail:0,boom:0,white:0,meso:0,done:0,made:0,junk:0});
 S.ses=newSes();
 const blank=it=>({it,slots:ITEMS[it].slots,succ:0,dead:false,hist:'',bonus:{},adj:{},src:{}});
@@ -423,7 +433,7 @@ function doScroll(fx=true){
 }
 function junkLater(k){if(!S.autoJunk)return;setTimeout(()=>{const s=S.inv.get(k);if(S.autoJunk&&s&&s.dead){take(k,1);S.ses.junk++;msg('The destroyed copy was junked.');render()}},1300)}
 function effect(r,text){const f=$('#fx'),st=$('#stage');f.className='';st.classList.remove('shake','glow');void f.offsetWidth;f.textContent=text||FXT[r];f.className=r;if(r==='boom')st.classList.add('shake');if(r==='ok')st.classList.add('glow');if(!text)msg(MSG[r]);SFX[r]&&SFX[r]()}
-function stopAuto(){if(S.auto){clearInterval(S.auto);S.auto=null}$('#auto').textContent='Auto'}
+function stopAuto(){if(S.auto){clearInterval(S.auto);S.auto=null}$('#auto').textContent='Auto-scroll'}
 
 function makeBlank(){
   stopAuto();const want=Math.max(1,Math.min(CAP,Math.floor(+$('#blankN').value||1))),n=Math.min(want,room());
@@ -431,7 +441,7 @@ function makeBlank(){
   S.ses.made+=n;select(addFresh(S.item,n));
   const txt=`Made ${L(n)} blank ${item().n}${n===1?'':' copies'}${n<want?` (only room for ${L(n)})`:''}.`;snap('Made copies');pushLog('batch',txt);msg(txt);render();
 }
-const FILTERS=[['any','Every copy',x=>true],['clean','Only unscrolled',x=>x.hist===''],['perfect','Only no fails yet',x=>!x.hist.includes('0')],['plus1','Only +1 or better',x=>x.succ>=1]];
+const FILTERS=[['any','All of them',x=>true],['clean','Only unscrolled',x=>x.hist===''],['perfect','Only with no fails',x=>!x.hist.includes('0')],['plus1','Only +1 or better',x=>x.succ>=1]];
 function scrollAll(){
   stopAuto();const f=FILTERS.find(z=>z[0]===$('#allFilter').value)[2];
   const tg=[...S.inv.values()].filter(x=>x.it===S.item&&!x.dead&&x.slots>0&&f(x));
@@ -482,8 +492,14 @@ function render(){
   $('#tiers').innerHTML=TIERS[S.mode].map((z,i)=>{const b=bonusOf(z);const SH={watk:'ATT',matk:'MATK',wdef:'DEF',mdef:'MDEF',hp:'HP',mp:'MP',acc:'ACC',avoid:'AVOID',speed:'Speed',jump:'Jump'};const bt=b?Object.entries(b).map(([k,v])=>`+${v} ${SH[k]||SN[k]}`).join(', '):'All stats −5 to +5';return `<button data-tier="${i}" aria-pressed="${S.tier===i}">${scrollIcon(z.col)}<span><b>${z.n}${z.chaos||z.n.includes('%')?'':` <i class="pc">${Math.round(z.p*100)}%</i>`}</b><span>${bt}</span>${S.force[z.id]?'<span class="forced">Always passes</span>':z.b?`<span class="risk">${z.b*100}% boom</span>`:''}</span></button>`}).join('');
   $('#force').checked=!!S.force[t.id];$('#forceName').textContent=t.n;
   $('#whiteRow').style.display=S.mode==='old'?'':'none';$('#white').checked=S.white;$('#autoJunk').checked=S.autoJunk;
-  const off=x.pv||x.dead||x.slots<=0;$('#go').disabled=off;$('#finish').disabled=off;$('#auto').disabled=off&&!S.auto;
-  $('#go').textContent=x.pv?'Add the item first':x.dead?'Destroyed':x.slots<=0?'No slots left':'Scroll';
+  if(S.target==='sel'&&!S.msel.size)S.target='one';
+  {const f=(FILTERS.find(z=>z[0]===$('#allFilter').value)||FILTERS[0])[2],every=[...S.inv.values()].filter(g=>g.it===S.item&&!g.dead&&g.slots>0&&f(g)).reduce((a,g)=>a+g.n,0),
+     selN=[...S.msel].map(k=>S.inv.get(k)).filter(g=>g&&g.it===S.item&&!g.dead&&g.slots>0).reduce((a,g)=>a+g.n,0),one=S.target==='one';
+   for(const bt of $$('#tgt button')){bt.setAttribute('aria-pressed',bt.dataset.tgt===S.target);if(bt.dataset.tgt==='sel'){bt.hidden=!S.msel.size;bt.textContent=S.msel.size?`Selected (${cnt(selN)})`:'Selected'}}
+   $('#allFilter').hidden=S.target!=='all';$('#jfRow').hidden=one;$('#auto').hidden=$('#finish').hidden=!one;
+   if(one){const off=x.pv||x.dead||x.slots<=0;$('#go').disabled=off;$('#finish').disabled=off;$('#auto').disabled=off&&!S.auto;
+     $('#go').textContent=x.pv?'Add a copy first':x.dead?'Destroyed':x.slots<=0?'No slots left':'Scroll this copy'}
+   else{const n=S.target==='all'?every:selN;$('#go').disabled=!n;$('#go').textContent=n?`Scroll ${cnt(n)} cop${n===1?'y':'ies'}`:'No copies to scroll'}}
   $('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',S.sound);
   $('#rulesNote').textContent=S.mode==='classic'?'Classic World: a failed scroll eats a slot; only Chaos can destroy the item (half of its failures).':'Old school: failed scrolls eat a slot, Dark scrolls destroy the item on half their failures. White Scrolls protect the slot, not the item.';
   $$('.tname').forEach(e=>e.textContent=it.n);$$('.sname').forEach(e=>e.textContent=scrollLabel(t));
@@ -493,11 +509,11 @@ function render(){
   for(const k of [...S.msel])if(!S.inv.has(k))S.msel.delete(k);
   {let n=0,c=0;for(const k of S.msel){n++;c+=S.inv.get(k).n}
    $('#selInfo').textContent=n?`${L(n)} stack${n===1?'':'s'} · ${L(c)} cop${c===1?'y':'ies'} selected`:(S.selMode?'Click stacks to select them.':'Ctrl-click or Shift-click stacks to select several.');
-   $('#selScroll').disabled=$('#selJunk').disabled=$('#selNone').disabled=!n;$('#selMode').setAttribute('aria-pressed',S.selMode);$('#sortBy').value=S.sort}
+   $('#selJunk').disabled=$('#selNone').disabled=!n;$('#selMode').setAttribute('aria-pressed',S.selMode);$('#sortBy').value=S.sort}
   const SHOW=400;
   $('#invCount').textContent=`${L(all)} / ${L(CAP)} copies · ${L(live)} live · ${L(S.list.length)} stack${S.list.length===1?'':'s'}`;
-  $('#grid').innerHTML=S.list.length?S.list.slice(0,SHOW).map((g,gi)=>{const z=ITEMS[g.it];return `<button data-g="${gi}" aria-pressed="${g.k===S.sel}" class="${g.dead?'d':''} ${g.it!==S.item?'other':''} ${S.msel.has(g.k)?'ms':''}" title="${L(g.n)} × ${z.n}${g.succ?' +'+g.succ:''}${mainKey(g.it)?' · '+(mainKey(g.it)==='matk'?'Magic Attack ':'Weapon Attack ')+power(g):''}${adjSum(g)?' · base '+Object.entries(g.adj).map(([k,v])=>(v>0?'+':'')+v+' '+(k==='watk'?'ATT':'MATK')).join(', '):''}" aria-label="${g.n} copies of ${z.n} plus ${g.succ}, ${g.dead?'destroyed':g.slots+' slots left'}">${g.n>1?`<span class="c">×${cnt(g.n)}</span>`:''}${ico(z)}${g.succ?`<span class="b">+${g.succ}</span>`:''}<span class="s">${g.dead?'boom':g.slots?g.slots+' left':'done'}</span>${mainKey(g.it)&&!g.dead?`<span class="k">${power(g)}</span>`:''}${S.msel.has(g.k)?'<span class="ck">✓</span>':''}${adjSum(g)?`<span class="a ${adjSum(g)<0?'n':''}">${adjSum(g)>0?'+':''}${adjSum(g)}</span>`:''}</button>`}).join('')+(S.list.length>SHOW?`<p class="empty">Showing the first ${SHOW} of ${L(S.list.length)} stacks.</p>`:''):'<p class="empty">Empty. Make some copies to get started.</p>';
-  $('#blank').disabled=all>=CAP;$$('.baseSel').forEach(el=>el.hidden=!adjKeys(S.item).length);
+  $('#grid').innerHTML=S.list.length?S.list.slice(0,SHOW).map((g,gi)=>{const z=ITEMS[g.it];return `<button data-g="${gi}" aria-pressed="${g.k===S.sel}" class="${g.dead?'d':''} ${g.it!==S.item?'other':''} ${S.msel.has(g.k)?'ms':''}" title="${L(g.n)} × ${z.n}${g.succ?' +'+g.succ:''}${mainKey(g.it)?' · '+(mainKey(g.it)==='matk'?'Magic Attack ':'Weapon Attack ')+power(g):''}${adjSum(g)?' · base '+Object.entries(g.adj).map(([k,v])=>(v>0?'+':'')+v+' '+(k==='watk'?'ATT':'MATK')).join(', '):''}" aria-label="${g.n} copies of ${z.n} plus ${g.succ}, ${g.dead?'destroyed':g.slots+' slots left'}">${g.n>1?`<span class="c">×${cnt(g.n)}</span>`:''}${ico(z)}${g.succ?`<span class="b">+${g.succ}</span>`:''}<span class="s">${g.dead?'boom':g.slots?g.slots+' left':'done'}</span>${mainKey(g.it)&&!g.dead?`<span class="k">${power(g)}</span>`:''}${S.msel.has(g.k)?'<span class="ck">✓</span>':''}${adjSum(g)?`<span class="a ${adjSum(g)<0?'n':''}">${adjSum(g)>0?'+':''}${adjSum(g)}</span>`:''}</button>`}).join('')+(S.list.length>SHOW?`<p class="empty">Showing the first ${SHOW} of ${L(S.list.length)} stacks.</p>`:''):'<p class="empty">Empty. Add some copies to get started.</p>';
+  $('#blank').disabled=all>=CAP;{const n=Math.max(1,Math.floor(+$('#blankN').value||1));$('#blank').textContent=n===1?'Add 1 copy':`Add ${cnt(n)} copies`}$$('.baseSel').forEach(el=>el.hidden=!adjKeys(S.item).length);
   const s=S.ses;
   $('#kpis').innerHTML=[[cnt(s.used),'Scrolls used'],[s.used?(s.ok/s.used*100).toFixed(s.ok/s.used<.1?1:0)+'%':'—','Success rate'],[cnt(s.made),'Copies made'],[cnt(s.junk),'Copies junked'],[cnt(s.boom),'Items destroyed'],[cnt(s.done),'Items finished'],[fmt(s.meso),'Mesos spent'],[cnt(s.white),'White Scrolls used']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   const n=it.slots,pf=pOf(t)**n,need=1/pOf(t);
@@ -526,12 +542,12 @@ function drawChart(){const svg=$('#chSvg'),W=svg.clientWidth,H=svg.clientHeight;
   const d=sel.value==='live'||tg.sel?distOf(tg.sel?[...S.msel].map(k=>S.inv.get(k)).filter(Boolean):itemStacks(tg.it)):steps[+sel.value];
   const stat=d.k?SN[d.k]:'Total stats',who=tg.sel?'selected stacks':ITEMS[tg.it].n;
   $('#chTitle').textContent=`${who}: ${stat}, ${L(d.n)} cop${d.n===1?'y':'ies'}`;
-  if(!d.n){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No live copies here yet. Make some copies to see the chart.</text>`;$('#chStats').textContent='';return}
+  if(!d.n){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No live copies here yet. Add some copies to see the chart.</text>`;$('#chStats').textContent='';return}
   // group values into ranges when they spread wide, so each bar stays readable
   const panel=(series,y0,h,fit,xTitle)=>{const ks=series.flatMap(([o])=>Object.keys(o).map(Number)),lo0=Math.min(...ks),hi0=Math.max(...ks);
     const gcd=(a,b)=>b?gcd(b,a%b):a,g=Math.max(1,ks.reduce((a,v)=>gcd(a,Math.abs(v-lo0)),0)),maxBars=W<520?16:40,f=Math.max(1,Math.ceil(((hi0-lo0)/g+1)/maxBars)),w=g*f,lo=lo0,nb=Math.floor((hi0-lo)/w)+1;
     const bin=o=>{const c=new Array(nb).fill(0);for(const [v,n] of Object.entries(o))c[Math.floor((+v-lo)/w)]+=n;return c};
-    const bs=series.map(([o,...r])=>[bin(o),...r]),scaled=bs.filter(x=>x[4]!==false),ymax=Math.max(1,...(scaled.length?scaled:bs).flatMap(([c])=>c));
+    const bs=series.map(([o,...r])=>[bin(o),...r]),scaled=bs.filter(x=>x[4]!==false);let ymax=Math.max(1,...(scaled.length?scaled:bs).flatMap(([c])=>c));if(fit&&d.sd>0)ymax=Math.max(ymax,d.n*w/(d.sd*Math.sqrt(2*Math.PI))*1.05);
     const l=58,r=14,iw=W-l-r,bw=iw/nb,X=i=>l+i*bw,Y=c=>y0+h-(c/ymax)*h,fn=v=>v<0?'−'+(-v):''+v,lab=i=>f===1?fn(lo+i*w):`${fn(lo+i*w)} to ${fn(lo+i*w+w-g)}`;let o='';
     for(let i=0;i<=3;i++){const c=ymax*i/3,y=Y(c);o+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-6}" y="${y+4}" text-anchor="end">${cnt(Math.round(c))}</text>`}
     const every=Math.max(1,Math.ceil(nb/(W<520?5:(f>1?8:20))));for(let i=0;i<nb;i+=every)o+=`<text x="${X(i)+bw/2}" y="${y0+h+15}" text-anchor="middle">${lab(i)}</text>`;
@@ -570,26 +586,28 @@ function simulate(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.mode){S.mode=d.mode;S.tier=Math.min(S.tier,TIERS[S.mode].length-1);S.white=false;stopAuto();renderPrices();$('#bars').innerHTML=''}
-  else if(d.item){stopAuto();S.item=+d.item;S.fam=0;S.sel='';$('#bars').innerHTML='';ensure();if(!S.sel)msg(`Press Add item to put a ${item().n} in your inventory, or make copies below.`)}
+  else if(d.item){stopAuto();S.item=+d.item;S.fam=0;S.sel='';$('#bars').innerHTML='';ensure();if(!S.sel)msg(`Press Add to put a ${item().n} in your inventory.`)}
   else if(d.adj||d.adjreset){let x=sel(),added=false;
     if(!x){if(d.adjreset||room()<1)return;x={...blank(S.item),k:'',n:0};added=true}
     if(x.dead)return;stopAuto();const y=cl(x);
     if(d.adjreset)y.adj={};else{const k=d.adj,v=(y.adj[k]||0)+(+d.d);if(tot(x,k)+(+d.d)<0)return;if(v)y.adj[k]=v;else delete y.adj[k]}
     if(added)S.ses.made++;else take(x.k,1);S.sel=addTo(y,1);msg(added?`Added a ${item().n} with base ${SN[d.adj]} ${tot(y,d.adj)}.`:d.adjreset?'Base stats reset to the database values.':`Base ${SN[d.adj]} is now ${tot(y,d.adj)}${x.n>1?' (this copy was taken out of its stack)':''}.`)}
   else if(d.g!==undefined){stopAuto();const gi=+d.g,g=S.list[gi];if(!g)return;
-    if(e.shiftKey&&S.lastG!=null){const [a,c]=[Math.min(S.lastG,gi),Math.max(S.lastG,gi)];for(let i=a;i<=c;i++)if(S.list[i])S.msel.add(S.list[i].k)}
-    else if(S.selMode||e.ctrlKey||e.metaKey){if(S.msel.has(g.k))S.msel.delete(g.k);else S.msel.add(g.k);S.lastG=gi}
+    if(e.shiftKey&&S.lastG!=null){const [a,c]=[Math.min(S.lastG,gi),Math.max(S.lastG,gi)];for(let i=a;i<=c;i++)if(S.list[i])S.msel.add(S.list[i].k);S.target='sel'}
+    else if(S.selMode||e.ctrlKey||e.metaKey){if(S.msel.has(g.k))S.msel.delete(g.k);else S.msel.add(g.k);S.lastG=gi;S.target=S.msel.size?'sel':'one'}
     else{select(g.k);S.lastG=gi}}
   else if(b.id==='selMode'){S.selMode=!S.selMode}
-  else if(b.id==='selAll'){for(const g of S.list)if(g.it===S.item&&!g.dead)S.msel.add(g.k);msg(`Selected every live ${item().n} stack.`)}
+  else if(b.id==='selAll'){for(const g of S.list)if(g.it===S.item&&!g.dead)S.msel.add(g.k);if(S.msel.size)S.target='sel';msg(`Selected every live ${item().n} stack.`)}
   else if(b.id==='selNone'){S.msel.clear()}
   else if(b.id==='selJunk'){stopAuto();let n=0;for(const k of S.msel){const g=S.inv.get(k);if(g){n+=g.n;S.inv.delete(k)}}S.ses.junk+=n;S.msel.clear();msg(`Junked ${L(n)} selected cop${n===1?'y':'ies'}.`)}
-  else if(b.id==='selScroll'){stopAuto();const tg=[...S.msel].map(k=>S.inv.get(k)).filter(g=>g&&g.it===S.item&&!g.dead&&g.slots>0);
+  else if(b.id==='go'&&S.target==='sel'){stopAuto();const tg=[...S.msel].map(k=>S.inv.get(k)).filter(g=>g&&g.it===S.item&&!g.dead&&g.slots>0);
     if(!tg.length){msg(`None of the selected stacks are live ${item().n} copies with slots left.`);render();return}
     S.msel=scrollStacks(tg);render();return}
   else if(d.fam){S.fam=+d.fam;$('#bars').innerHTML=''}
   else if(d.tier){S.tier=+d.tier;$('#bars').innerHTML=''}
+  else if(b.id==='go'&&S.target==='all')return scrollAll();
   else if(b.id==='go')return doScroll();
+  else if(d.tgt){stopAuto();S.target=d.tgt}
   else if(b.id==='auto'){if(S.auto)stopAuto();else{b.textContent='Stop';S.auto=setInterval(()=>{const r=doScroll(),s=sel();if(!r||!s||s.dead||s.slots<=0)stopAuto()},320)}return}
   else if(b.id==='finish'){stopAuto();let s;while((s=sel())&&!s.dead&&s.slots>0)doScroll(false);s=sel();if(s){effect(s.dead?'boom':s.succ?'ok':'fail');if(s.dead)junkLater(s.k)}}
   else if(b.id==='newc'){stopAuto();if(addCopy()){S.ses.made++;msg(`Added a fresh ${item().n} with all its slots.`)}}
@@ -608,11 +626,12 @@ document.addEventListener('click',e=>{
   render();
 });
 $('#autoJunk').addEventListener('change',e=>{S.autoJunk=e.target.checked;if(S.autoJunk){let n=0;for(const s of [...S.inv.values()])if(s.dead){n+=s.n;S.inv.delete(s.k)}if(n){S.ses.junk+=n;msg(`Junked ${L(n)} destroyed item${n===1?'':'s'}.`)}}render()});
+$('#allFilter').addEventListener('change',()=>render());$('#blankN').addEventListener('input',()=>render());$('#junkFails').addEventListener('change',()=>render());
 $('#sortBy').addEventListener('change',e=>{S.sort=e.target.value;render()});
 $('#force').addEventListener('change',e=>{const t=tier();if(e.target.checked)S.force[t.id]=true;else delete S.force[t.id];$('#bars').innerHTML='';msg(e.target.checked?`${t.n} scrolls now always pass.`:`${t.n} scrolls are back to ${Math.round(t.p*100)}%.`);render()});
 $('#white').addEventListener('change',e=>{S.white=e.target.checked;render()});
 $('#prices').addEventListener('input',e=>{const id=e.target.dataset.price;if(id){S.prices[id]=Math.max(0,+e.target.value||0);render()}});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),m={s:'#go',a:'#auto',n:'#newc',j:'#junk'}[k];if(m)$(m).click()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),m={s:'#go',a:'#auto',n:'#blank',j:'#junk'}[k];if(m)$(m).click()});
 
 if(!ITEMS[S.item])S.item=BYMID.get(551)??0;
 renderPrices();render();
