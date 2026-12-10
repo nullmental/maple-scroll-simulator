@@ -81,6 +81,22 @@ header{background:linear-gradient(180deg,var(--sky),var(--sky2));padding-bottom:
 @media(max-width:760px){.dragcue .arrow{transform:rotate(90deg);animation:none}}
 .dz{position:absolute;inset:8px;display:grid;place-items:center;border:3px dashed #ffcf5c99;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s}
 .dz span{background:#1b2333e6;color:#ffcf5c;font:600 16px Fredoka,sans-serif;padding:6px 14px;border-radius:99px}
+body.noprice .pricey{display:none!important}
+.fav{position:absolute;left:2px;bottom:17px;width:22px;height:20px;display:grid;place-items:center;font-size:15px;line-height:1;color:#fff;opacity:.35;text-shadow:0 0 2px #000,0 1px 2px #0009;cursor:pointer;z-index:2;transition:opacity .15s,transform .15s}
+#bag button:hover .fav,#grid button:hover .fav{opacity:.8}.fav:hover{transform:scale(1.25)}
+.fav.on{opacity:1;color:#ffd23f}
+#bag button,#grid button{position:relative}
+
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;border-radius:12px;background:light-dark(#ffffffb3,#0b1d33cc);font-weight:800;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{position:relative;width:40px;height:22px;border-radius:99px;background:light-dark(#c9bfae,#3a4b63);transition:background .2s;flex:none}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.switch input:checked+.track{background:var(--acc)}.switch input:checked+.track::after{transform:translateX(18px)}
+.switch input:focus-visible+.track{outline:2px solid var(--acc);outline-offset:2px}
+details:not(.menu)>summary{list-style:none;display:flex;align-items:center;gap:8px}
+details:not(.menu)>summary::-webkit-details-marker{display:none}
+details:not(.menu)>summary::after{content:'';width:7px;height:7px;margin-left:auto;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s;flex:none}
+details:not(.menu)[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 body.dragging .dz,body.cue .dz{opacity:1}.tip.drop .dz{border-color:#ffcf5c;background:#ffcf5c22}
 body.cue .tiers button[draggable=true]{animation:nudge 2.4s ease-in-out infinite}
 body.cue .tiers button[draggable=true]:nth-child(2){animation-delay:.15s}body.cue .tiers button[draggable=true]:nth-child(3){animation-delay:.3s}body.cue .tiers button[draggable=true]:nth-child(4){animation-delay:.45s}
@@ -96,6 +112,7 @@ kbd{display:inline-block;padding:0 6px;border:1px solid var(--line);border-botto
     <div class="top">
       <h1>Scroll Simulator</h1>
       <div class="seg" id="modes" role="group" aria-label="Rules"></div>
+      <label class="switch" id="priceSw"><input type="checkbox" role="switch" id="priceTog"><span class="track" aria-hidden="true"></span><span>Calculate prices</span></label>
       <button class="iconbtn" id="snd" aria-pressed="true">Sound on</button>
     </div>
     <div class="views" role="tablist" aria-label="View">
@@ -144,7 +161,8 @@ kbd{display:inline-block;padding:0 6px;border:1px solid var(--line);border-botto
 .ab button:hover{background:#2b3a55}.ab button:disabled{opacity:.35}
 .lines .rs{justify-content:flex-end;border:0}.lines .rs button{border:0;background:none;color:#8fd3ff;font-weight:700;font-size:13px;min-height:32px;text-decoration:underline}
 .slots{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:14px;flex-wrap:wrap}
-.pips{display:flex;gap:4px;flex-wrap:wrap}.pip{width:14px;height:14px;border-radius:4px;background:#3a475e;display:grid;place-items:center;font-size:10px;line-height:1;color:#fff}
+.pips{display:flex;gap:4px;flex-wrap:wrap}.pip.x{box-shadow:inset 0 -3px 0 var(--pc,transparent)}.pip[data-tip]{cursor:help}
+.pip{width:14px;height:14px;border-radius:4px;background:#3a475e;display:grid;place-items:center;font-size:10px;line-height:1;color:#fff}
 .pip.open{background:none;border:2px solid #ffcf5c}.pip.x{background:#3a475e;color:#8d99ad}
 .msg{margin-top:10px;min-height:2.6em;font-size:13px;color:#c9d2df;text-align:center}
 /* scroll panel */
@@ -211,12 +229,11 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
     <div class="acts">
       <button class="go" id="go">Scroll</button>
       <button id="newOne" data-only="single" title="Start over with a fresh, unscrolled copy of this item.">New item</button>
-      <button data-only="single" id="finish" title="Uses up all remaining slots on this copy instantly.">Finish instantly</button>
     </div>
     <p class="hint" data-only="single">Hold <kbd>Space</kbd> to auto-scroll. You can also drag a scroll onto the item.</p>
     <p class="hint" data-only="batch">You can also drag a scroll onto the item to scroll every copy.</p>
-    <p class="cost" data-only="single" id="costLine"></p>
-    <details class="opts" data-only="single batch">
+    <p class="cost pricey" data-only="single" id="costLine"></p>
+    <details class="opts pricey" id="pricesBox" data-only="single batch">
       <summary>Prices</summary>
       <div class="prices" id="prices2"></div>
       <button class="small2" id="costReset">Reset cost totals</button>
@@ -226,6 +243,7 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
       <label class="white" id="forceRow"><input type="checkbox" id="force"> <span>Guaranteed pass: <b id="forceName"></b> scrolls always succeed (to recreate an item you have)</span></label>
       <label class="white" id="whiteRow"><input type="checkbox" id="white"> <span>Use a White Scroll with each scroll (keeps the slot if it fails)</span></label>
       <label class="speed" data-only="single">Auto-scroll speed <input type="range" id="spd" min="0" max="6" step="1" aria-label="Auto-scroll speed"> <b id="spdTxt"></b></label>
+      <label class="white" data-only="single"><input type="checkbox" id="contNext"> <span>When an item is finished, move on to the next unfinished copy in Scrolled items instead of starting a fresh one</span></label>
       <label class="white"><input type="checkbox" id="anim" checked> <span>Show animations (when off, results show up instantly)</span></label>
       <p class="note" id="rulesNote"></p>
     </details>
@@ -237,6 +255,7 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
 .invhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .invhead h3{font-size:22px}.invhead #invCount{color:var(--mut);font-size:13px;margin-right:auto}
 .invhead .danger{background:light-dark(#fde3df,#3a1f22);color:light-dark(#b42318,#ff9b8f);border:0;font-weight:800;padding:6px 16px}.invhead .danger.arm{background:#d6382b;color:#fff}
+#dupOne,#dupStack,.unfav{background:light-dark(#f1e5d1,#22344f);color:var(--ink);border:0;font-weight:800;padding:6px 16px;min-height:40px;border-radius:12px}#dupOne:hover,#dupStack:hover{filter:brightness(.96)}
 .invhead .menu .pop{left:auto;right:0}
 .ctl{font:16px Nunito,sans-serif;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--cell);color:var(--ink)}
 .bar2{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -284,10 +303,12 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
   <div class="invhead">
     <h3>Scrolled items</h3><span id="bagCount"></span>
     <label class="chk"><input type="checkbox" id="bagDead" checked> Show destroyed</label>
+    <button id="unfavBag" class="unfav" hidden>☆ Unfavorite all</button>
+    <button id="dupOne" title="Save an exact copy of the item you are scrolling or viewing to Scrolled items.">Duplicate</button>
     <button id="bagClear" class="danger">Clear</button>
     <select class="ctl" id="bagSort" aria-label="Sort scrolled items"><option value="new">Sort: newest first</option><option value="atk">Sort: highest attack</option><option value="pass">Sort: most passed scrolls</option></select>
   </div>
-  <p class="note" style="margin:6px 0 10px">Every item you scroll lands here when it's finished. Identical items stack. Hover an item for its stats, or click it to view it.</p>
+  <p class="note" style="margin:6px 0 10px">Every item you scroll lands here when it's finished. Identical items stack. Hover an item for its stats, or click it to view it. Click the ☆ on an item to favorite it so it can't be cleared.</p>
   <div class="grid bag" id="bag"></div>
 </div>
 </section>
@@ -306,7 +327,10 @@ details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;alig
         <label class="chk"><input type="checkbox" id="autoJunk"> Auto-junk destroyed</label>
       </div>
     </details>
+    <button id="unfavInv" class="unfav" hidden>☆ Unfavorite all</button>
+    <button id="dupStack" title="Add copies of the selected stack (uses the How many copies number).">Duplicate</button>
     <button id="clearInv" class="danger">Empty inventory</button>
+    <label class="chk" title="Shows one tile per number of passed scrolls, grouping different slot orders and base rolls together."><input type="checkbox" id="compact"> Compact view</label>
     <select class="ctl" id="sortBy" aria-label="Sort inventory"><option value="best">Sort: best scrolled</option><option value="atk">Sort: highest attack</option><option value="atkLow">Sort: lowest attack</option><option value="count">Sort: biggest stacks</option><option value="slots">Sort: most slots left</option></select>
   </div>
   <div class="dist" id="dist" aria-label="Copies by passed scrolls"></div>
@@ -364,7 +388,7 @@ footer{font-size:12px;color:var(--mut);text-align:center}
   </div>
   <div class="tab" id="tStats" hidden>
     <div class="kpis" id="kpis"></div>
-    <details><summary>Scroll prices (mesos, sample values)</summary><div class="prices" id="prices"></div></details>
+    <details class="pricey"><summary>Scroll prices (mesos, sample values)</summary><div class="prices" id="prices"></div></details>
     <button class="small" id="clear">Reset session stats</button>
   </div>
   <div class="tab" id="tOdds" hidden>
@@ -381,7 +405,7 @@ footer{font-size:12px;color:var(--mut);text-align:center}
 <footer class="band" style="padding-top:0">Rates follow MapleStory Classic World's grades (Lesser 100%, Intermediate 60%, Greater 10%, Chaos 10% with a 50% chance to destroy on failure); old-school mode uses pre-Big Bang 100/60/10, Dark 70/30 and White Scrolls. Item data from <a href="https://meowdb.com/msclassic/item-db/equipment">meowdb.com</a>; all item stats and icons come from that database. Your inventory is kept in this browser. Fan-made, not affiliated with Nexon.</footer>
 <script>
 {for(const t of document.querySelectorAll('button[data-tab]'))t.addEventListener('click',()=>{for(const u of document.querySelectorAll('[data-tab]')){const on=u===t;u.setAttribute('aria-selected',on);document.getElementById(u.dataset.tab).hidden=!on}});
- document.addEventListener('click',e=>{const m=e.target.closest('.menu .pop button');if(m)m.closest('details').open=false;const o=document.querySelector('.menu[open]');if(o&&!o.contains(e.target))o.open=false})}
+ document.addEventListener('click',e=>{const m=(e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement)||document.body).closest('.menu .pop button');if(m)m.closest('details').open=false;const o=document.querySelector('.menu[open]');if(o&&!o.contains(e.target))o.open=false})}
 </script>
 
 <script>
@@ -423,7 +447,7 @@ const L=v=>v.toLocaleString();
 
 const S={view:'single',one:null,target:'all',sort:'best',selMode:false,msel:new Set(),force:{},baseMode:'0',autoJunk:true,mode:'classic',item:BYMID.get(551)??0,fam:0,tier:2,white:false,sound:true,auto:null,prices:{...PRICE0},best:{},log:[],inv:new Map(),list:[],sel:'',ses:null};
 const newSes=()=>({used:0,ok:0,fail:0,boom:0,white:0,meso:0,done:0,made:0,junk:0});
-S.ses=newSes();S.bag=new Map();S.bagSeq=0;S.spd=0;S.anim=true;S.iprice={};S.budget=0;S.goal=6;S.affP=10;S.preP=0;S.spent={items:0,scrolls:0,count:0};
+S.ses=newSes();S.bag=new Map();S.bagSeq=0;S.spd=0;S.anim=true;S.iprice={};S.budget=0;S.goal=6;S.affP=10;S.preP=0;S.contNext=false;S.compact=false;S.srcKey=null;S.lockInv=new Set();S.lockMode=false;S.spent={items:0,scrolls:0,count:0};S.showPrice=false;
 const SPEED_MS=[320,160,80,40,16,6,2];
 const blank=it=>({it,slots:ITEMS[it].slots,succ:0,dead:false,hist:'',bonus:{},adj:{},src:{}});
 const adjKeys=it=>['watk','matk'].filter(k=>ITEMS[it].base[k]);
@@ -435,18 +459,19 @@ const cl=x=>({it:x.it,slots:x.slots,succ:x.succ,dead:x.dead,hist:x.hist,bonus:{.
 function recordSrc(x,label,before){const e=(x.src[label]=x.src[label]||{n:0});e.n++;for(const k of new Set([...Object.keys(before),...Object.keys(x.bonus)])){const d=(x.bonus[k]||0)-(before[k]||0);if(d)e[k]=(e[k]||0)+d}}
 const total=()=>{let n=0;for(const s of S.inv.values())n+=s.n;return n};
 const room=()=>CAP-total();
-function addTo(x,n){if(n<=0)return '';const k=gk(x),s=S.inv.get(k);if(s)s.n+=n;else S.inv.set(k,{...cl(x),k,n});return k}
+const canonH=h=>(h.match(/../g)||[]).sort((a,b)=>(b[1]-a[1])||(a<b?-1:a>b?1:0)).join('');
+function addTo(x,n){if(n<=0)return '';if(S.compact&&x.hist){const h=canonH(x.hist);if(h!==x.hist){x=cl(x);x.hist=h}}const k=gk(x),s=S.inv.get(k);if(s)s.n+=n;else S.inv.set(k,{...cl(x),k,n});return k}
 function take(k,n){const s=S.inv.get(k);if(!s)return;s.n-=n;if(s.n<=0)S.inv.delete(k)}
-try{const s=JSON.parse(localStorage.getItem('mss3')||'{}');for(const k of ['iprice','budget','goal','affP','preP','spent','anim','spd','view','sort','force','baseMode','autoJunk','mode','sound','best'])if(s[k]!==undefined)S[k]=s[k];if(!s.spent2){S.spent={items:0,scrolls:0,count:0}}if(s.itemMid!=null&&BYMID.has(s.itemMid))S.item=BYMID.get(s.itemMid);if(s.prices)Object.assign(S.prices,s.prices);
+try{const s=JSON.parse(localStorage.getItem('mss3')||'{}');for(const k of ['iprice','budget','goal','affP','preP','spent','anim','spd','view','sort','force','baseMode','autoJunk','sound','best','showPrice','contNext','compact'])if(s[k]!==undefined)S[k]=s[k];if(Array.isArray(s.lockInv))S.lockInv=new Set(s.lockInv);if(!s.spent2){S.spent={items:0,scrolls:0,count:0}}if(s.itemMid!=null&&BYMID.has(s.itemMid))S.item=BYMID.get(s.itemMid);if(s.prices)Object.assign(S.prices,s.prices);
   const fixH=h=>Array.isArray(h)?h.map(q=>String.fromCharCode(65+Math.max(0,COLS.indexOf(q.c)))+(q.ok?'1':'0')).join(''):(h||'');
   const findIt=st=>{if(st.m!=null)return BYMID.get(st.m);const nm=OLDNAMES[st.it];const j=ITEMS.findIndex(z=>z.n===nm);return j<0?undefined:j};
   if(Array.isArray(s.stacks))for(const [st,n] of s.stacks){const it=findIt(st);if(it!=null)addTo({it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:fixH(st.hist),bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}},Math.min(n,CAP))}}catch(e){}
-const saveBag=()=>{try{const a=[...S.bag.values()].sort((x,y)=>y.t-x.t).slice(0,3000).map(e=>[{m:ITEMS[e.it].mid,slots:e.slots,succ:e.succ,dead:e.dead,hist:e.hist,bonus:e.bonus,adj:e.adj,src:e.src,cost:e.cost||0},e.n,e.t]);localStorage.setItem('mssBag',JSON.stringify(a))}catch(e){}};
+const saveBag=()=>{try{const a=[...S.bag.values()].sort((x,y)=>y.t-x.t).slice(0,3000).map(e=>[{m:ITEMS[e.it].mid,slots:e.slots,succ:e.succ,dead:e.dead,hist:e.hist,bonus:e.bonus,adj:e.adj,src:e.src,cost:e.cost||0,lock:e.lock?1:0},e.n,e.t]);localStorage.setItem('mssBag',JSON.stringify(a))}catch(e){}};
 let lastSave=0;const saveSoon=()=>{const n=performance.now();if(n-lastSave>1500){lastSave=n;save()}};addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-const save=()=>{saveBag();const base={iprice:S.iprice,budget:S.budget,goal:S.goal,affP:S.affP,preP:S.preP,spent:S.spent,spent2:1,anim:S.anim,spd:S.spd,view:S.view,sort:S.sort,force:S.force,baseMode:S.baseMode,autoJunk:S.autoJunk,mode:S.mode,prices:S.prices,sound:S.sound,best:S.best,itemMid:ITEMS[S.item].mid};
+const save=()=>{saveBag();const base={iprice:S.iprice,budget:S.budget,goal:S.goal,affP:S.affP,preP:S.preP,spent:S.spent,spent2:1,compact:S.compact,contNext:S.contNext,lockInv:[...S.lockInv],showPrice:S.showPrice,anim:S.anim,spd:S.spd,view:S.view,sort:S.sort,force:S.force,baseMode:S.baseMode,autoJunk:S.autoJunk,mode:S.mode,prices:S.prices,sound:S.sound,best:S.best,itemMid:ITEMS[S.item].mid};
   try{localStorage.setItem('mss3',JSON.stringify({...base,stacks:[...S.inv.values()].map(s=>[{m:ITEMS[s.it].mid,slots:s.slots,succ:s.succ,dead:s.dead,hist:s.hist,bonus:s.bonus,adj:s.adj,src:s.src},s.n])}))}catch(e){try{localStorage.setItem('mss3',JSON.stringify(base))}catch(e2){}}};
 
-try{for(const [st,n,t] of JSON.parse(localStorage.getItem('mssBag')||'[]')){const it=BYMID.get(st.m);if(it==null)continue;const y={it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:st.hist||'',bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}};const k=bagKey(y),o=S.bag.get(k);if(o){o.n+=n;o.t=Math.max(o.t,t);o.cost=(o.cost||0)+(st.cost||0)}else S.bag.set(k,{...y,k,n,t,cost:st.cost||0});S.bagSeq=Math.max(S.bagSeq,t)}}catch(e){}
+try{for(const [st,n,t] of JSON.parse(localStorage.getItem('mssBag')||'[]')){const it=BYMID.get(st.m);if(it==null)continue;const y={it,slots:st.slots,succ:st.succ,dead:!!st.dead,hist:st.hist||'',bonus:st.bonus||{},adj:st.adj||{},src:st.src||{}};const k=bagKey(y),o=S.bag.get(k);if(o){o.n+=n;o.t=Math.max(o.t,t);o.cost=(o.cost||0)+(st.cost||0);if(st.lock)o.lock=true}else S.bag.set(k,{...y,k,n,t,cost:st.cost||0,lock:!!st.lock});S.bagSeq=Math.max(S.bagSeq,t)}}catch(e){}
 const passColor=n=>n>=7?'#ffd23f':n>=5?'#b36bff':n>=3?'#4aa3ff':n>=1?'#ff9f1c':'#ffffff';
 const sel=()=>S.inv.get(S.sel);
 const item=()=>ITEMS[S.item], tier=()=>TIERS[S.mode][S.tier], fam=()=>FAM[item().fams[S.fam]]||FAM[item().fams[0]];
@@ -511,9 +536,21 @@ function rollGroup(st,n,t,w){const c={ok:0,fail:0,boom:0,saved:0};c.ok=binom(n,p
   if(c.ok){if(t.chaos){for(const [x,m] of chaosOuts(st,c.ok,t))outs.push([x,m,'ok'])}else{const x=cl(st);apply(x,t,'ok');outs.push([x,c.ok,'ok'])}}
   for(const [x,m,r] of outs)account(t,w,r,m,x);return {c,outs}}
 function oneCopy(){if(!S.one||S.one.it!==S.item)S.one=Object.assign(blank(S.item),{k:'',n:1});return S.one}
-function bagPut(x){if(!x||x._saved||!x.hist)return;x._saved=true;const y=cl(x),k=bagKey(y),e=S.bag.get(k);S.bagSeq++;if(e){e.n++;e.t=S.bagSeq;e.cost=(e.cost||0)+(x.cost||0)}else S.bag.set(k,{...y,k,n:1,t:S.bagSeq,cost:x.cost||0})}
+function bagPut(x){if(!x||x._saved||!x.hist)return;x._saved=true;const y=cl(x),k=bagKey(y),e=S.bag.get(k);S.bagSeq++;if(e){e.n++;e.t=S.bagSeq;e.cost=(e.cost||0)+(x.cost||0);if(x.fav)e.lock=true}else S.bag.set(k,{...y,k,n:1,t:S.bagSeq,cost:x.cost||0,lock:!!x.fav})}
+// change the base stats of a scrolled item you're viewing: one copy leaves its stack and keeps its place in the list
+function adjPeek(d){const e=peekEntry();if(!e)return false;const y=cl(e);
+  if(d.adjreset)y.adj={};else{const k=d.adj;if(tot(y,k)+(+d.d)<0)return false;const v=(y.adj[k]||0)+(+d.d);if(v)y.adj[k]=v;else delete y.adj[k]}
+  const c=(e.cost||0)/e.n;e.cost=(e.cost||0)-c;e.n--;if(e.n<=0)S.bag.delete(e.k);
+  const k=bagKey(y),f=S.bag.get(k);if(f){f.n++;f.cost=(f.cost||0)+c;if(e.lock)f.lock=true}else S.bag.set(k,{...y,k,n:1,t:e.t,cost:c,lock:!!e.lock});
+  S.peek=k;saveBag();msg(d.adjreset?'Base stats reset to the database values.':`Base ${SN[d.adj]} is now ${tot(y,d.adj)}${e.n>0?' (this copy was taken out of its stack)':''}.`);return true}
+const favStar=(on,w,k)=>`<span class="fav${on?' on':''}" data-fav="${w}" data-fk="${esc(k)}" role="button" aria-label="${on?'Remove from favorites':'Add to favorites'}" title="${on?'Favorite: can\'t be cleared or junked. Click to unfavorite.':'Favorite this item so it can\'t be cleared'}">${on?'★':'☆'}</span>`;
+// next unfinished copy: the stack the current item came from first, then any other unfinished copy of this item (newest first)
+function nextEntry(){if(!S.contNext)return null;const it=S.item,e=S.srcKey&&S.bag.get(S.srcKey);if(e&&e.it===it&&!e.dead&&e.slots>0)return e;
+  let best=null;for(const f of S.bag.values())if(f.it===it&&!f.dead&&f.slots>0&&(!best||f.t>best.t))best=f;return best}
+function pullNext(){const e=nextEntry();if(!e)return false;const c=(e.cost||0)/e.n;e.cost=(e.cost||0)-c;e.n--;if(e.n<=0)S.bag.delete(e.k);S.srcKey=e.k;S.one=Object.assign(cl(e),{k:'',n:1,cost:c,fav:!!e.lock});return true}
+const slotScroll=h=>{const c=COLS[h.charCodeAt(0)-65],t=TIERS[S.mode].find(t=>t.col===c)||Object.values(TIERS).flat().find(t=>t.col===c);return t?(t.n.includes('%')?t.n:t.n+' '+pct(t)):'Scroll'};
 function peekEntry(){const e=S.peek&&S.bag.get(S.peek);if(!e)S.peek=null;return e||null}
-function takePeek(){const e=peekEntry();if(!e)return false;S.peek=null;stashOne();const c=(e.cost||0)/e.n;e.cost=(e.cost||0)-c;e.n--;if(e.n<=0)S.bag.delete(e.k);S.item=e.it;S.fam=0;S.one=Object.assign(cl(e),{k:'',n:1,cost:c});return true}
+function takePeek(){const e=peekEntry();if(!e)return false;S.peek=null;stashOne();S.srcKey=e.k;const c=(e.cost||0)/e.n;e.cost=(e.cost||0)-c;e.n--;if(e.n<=0)S.bag.delete(e.k);S.item=e.it;S.fam=0;S.one=Object.assign(cl(e),{k:'',n:1,cost:c,fav:!!e.lock});return true}
 function stashOne(){if(S.one&&S.one.hist&&!S.one._saved)bagPut(S.one)}
 function doOne(fx=true){const x=oneCopy(),t=tier();if(x.dead||x.slots<=0)return null;const w=useWhite();if(x.cost==null){x.cost=iprice(x.it);S.spent.items+=x.cost;S.spent.count++}x.cost+=scost(t,w);S.spent.scrolls+=scost(t,w);const r=outcome(t,w),ch=apply(x,t,r);account(t,w,r,1,x);
   let extra='';if(ch){const p=Object.entries(ch).map(([q,v])=>`${SN[q]} ${v>=0?'+':''}${v}`);extra=p.length?' ('+p.join(', ')+')':''}
@@ -522,7 +559,7 @@ const pushLog=(r,txt)=>{S.log.unshift({r,txt});if(S.log.length>80)S.log.length=8
 
 function doScroll(fx=true){
   const st=sel(),t=tier();if(!st||st.dead||st.slots<=0)return null;
-  const w=useWhite(),x=cl(st),r=outcome(t,w),ch=apply(x,t,r);account(t,w,r,1,x);take(st.k,1);const k=addTo(x,1);S.sel=k;
+  const w=useWhite(),x=cl(st),r=outcome(t,w),ch=apply(x,t,r);account(t,w,r,1,x);const fav=S.lockInv.has(st.k);take(st.k,1);if(!S.inv.has(st.k))S.lockInv.delete(st.k);const k=addTo(x,1);S.sel=k;if(fav)S.lockInv.add(k);
   let extra='';if(ch){const p=Object.entries(ch).map(([q,v])=>`${SN[q]} ${v>=0?'+':''}${v}`);extra=p.length?' ('+p.join(', ')+')':''}
   pushLog(r,`${scrollLabel(t)} → ${ITEMS[x.it].n}${x.succ?' +'+x.succ:''}${extra}`);
   if(fx){effect(r);if(r==='boom')junkLater(k);render()}return r;
@@ -543,9 +580,9 @@ function show(r,text){const f=$('#fx'),st=$('#stage');f.className='';st.classLis
   playEnchant(r==='ok'?'Success':'Failure');if(r==='boom'){void f.offsetWidth;f.textContent=FXT.boom;f.className='boom';st.classList.add('shake')}}
 function effect(r,text){show(r,text);SFX[r]&&SFX[r](0)}
 function stopAuto(){S.auto=null;S.spaceAuto=false}
-function autoStart(bySpace){if(S.view!=='single'||S.auto)return;S.auto=true;S.spaceAuto=!!bySpace;S.autoAcc=1;S.autoLast=performance.now();requestAnimationFrame(autoTick)}
+function autoStart(bySpace){if(S.view!=='single'||S.auto)return;if(S.peek&&!takePeek())return;S.auto=true;S.spaceAuto=!!bySpace;S.autoAcc=1;S.autoLast=performance.now();requestAnimationFrame(autoTick)}
 function autoTick(now){if(!S.auto)return;const ms=SPEED_MS[S.spd]||320,sp=1000/ms;S.autoAcc+=Math.min(.25,(now-S.autoLast)/1000)*sp;S.autoLast=now;let n=Math.floor(S.autoAcc);S.autoAcc-=n;let last=null,i=0;
-  while(n-->0){let x=oneCopy();if(x.dead||x.slots<=0){bagPut(x);S.one=null;x=oneCopy()}last=doOne(false);if(last){SFX[last]&&SFX[last](i*ms/1000);i++}}
+  while(n-->0){let x=oneCopy();if(x.dead||x.slots<=0){bagPut(x);S.one=null;pullNext();x=oneCopy()}last=doOne(false);if(last){SFX[last]&&SFX[last](i*ms/1000);i++}}
   if(last){show(last);render()}requestAnimationFrame(autoTick)}
 
 function makeBlank(){
@@ -565,8 +602,8 @@ function scrollAll(){
 function scrollStacks(tg){
   const junk=$('#junkFails').checked,t=tier(),w=useWhite(),keep=new Set();
   const sum={ok:0,fail:0,boom:0,saved:0};let n=0,dumped=0;
-  for(const s of tg){S.inv.delete(s.k);n+=s.n;const {c,outs}=rollGroup(s,s.n,t,w);for(const q in c)sum[q]+=c[q];
-    for(const [x,m,r] of outs){if((r==='fail'&&junk)||(r==='boom'&&(junk||S.autoJunk)))dumped+=m;else keep.add(addTo(x,m))}}
+  for(const s of tg){const fav=S.lockInv.delete(s.k);S.inv.delete(s.k);n+=s.n;const {c,outs}=rollGroup(s,s.n,t,w);for(const q in c)sum[q]+=c[q];
+    for(const [x,m,r] of outs){if(!fav&&((r==='fail'&&junk)||(r==='boom'&&(junk||S.autoJunk))))dumped+=m;else{const k=addTo(x,m);keep.add(k);if(fav)S.lockInv.add(k)}}}
   S.ses.junk+=dumped;
   const txt=`${scrollLabel(t)} on ${L(n)} ${item().n}: ${L(sum.ok)} passed, ${L(sum.fail)} failed${sum.boom?`, ${L(sum.boom)} destroyed`:''}${sum.saved?`, ${L(sum.saved)} saved by White Scroll`:''}${dumped?` · junked ${L(dumped)}`:''}.`;
   snap(scrollLabel(t));pushLog('batch',txt);msg(txt);effect(sum.ok?'ok':sum.boom?'boom':'fail',`${cnt(sum.ok)} / ${cnt(n)} passed`);render();return keep;
@@ -574,11 +611,15 @@ function scrollStacks(tg){
 
 // only touch the DOM when a block's markup actually changed, so a click is never lost to a re-render
 {const D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');for(const id of ['bag','bd','items','grid','fams','tiers','modes','dist','ticon','pips','tlines','kpis','log','tname']){const el=document.getElementById(id);Object.defineProperty(el,'innerHTML',{get(){return D.get.call(this)},set(v){if(this._h!==v){this._h=v;D.set.call(this,v)}}})}}
-function render(){
+function render(){{const ub=$('#unfavBag'),ui=$('#unfavInv');if(ub)ub.hidden=![...S.bag.values()].some(e=>e.lock);if(ui)ui.hidden=![...S.lockInv].some(k=>S.inv.has(k))}
   if(S.view!=='single'&&S.view!=='batch')S.view='single';ensure();document.body.dataset.view=S.view;for(const el of $$('[data-only]'))el.hidden=!el.dataset.only.split(' ').includes(S.view);for(const v of $$('.views [data-view]'))v.setAttribute('aria-selected',v.dataset.view===S.view);if(S.target==='one')S.target='all';
   const pk=S.view==='single'&&peekEntry();
   const x=pk?Object.assign(cl(pk),{k:'',n:pk.n,peek:true}):S.view==='single'?oneCopy():(sel()||Object.assign(blank(S.item),{k:'',n:0,pv:true})),it=ITEMS[x.it],t=tier();
-  S.list=[...S.inv.values()].sort(rank);
+  S.list=[...S.inv.values()].sort(rank);S.groups=null;
+  if(S.compact){const G=new Map();for(const st of S.list){const q=st.it+'|'+st.succ+'|'+st.slots+'|'+(st.dead?1:0);let g=G.get(q);
+      if(!g){g={...st,k:'G:'+q,rep:st.k,members:[],n:0,lo:Infinity,hi:-Infinity,fav:true};G.set(q,g)}
+      g.members.push(st.k);g.n+=st.n;if(mainKey(st.it)){const pw=power(st);if(pw<g.lo)g.lo=pw;if(pw>g.hi)g.hi=pw}if(!S.lockInv.has(st.k))g.fav=false}
+    S.groups=G;S.list=[...G.values()]}
   const owned=ITEMS.map(()=>0);let all=0,live=0;for(const s of S.list){all+=s.n;if(!s.dead){live+=s.n;owned[s.it]+=s.n}}
   $('#modes').innerHTML=[['classic','Classic World'],['old','Old school']].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${S.mode===k}">${n}</button>`).join('');
   const shown=ITEMS.map((z,i)=>i).filter(i=>matches(i,owned[i]>0));
@@ -599,10 +640,12 @@ function render(){
       ['var(--cB)',db,'Database base',`meowdb.com lists ${it.n} at ${db} ${SN[k]}.`],
       ['#8fd3ff',sgn(ad),'Base roll',ad?`This copy's base is ${sgn(ad)} from the database value. It came from the ± buttons or the Base attack setting when the copy was made.`:`No base roll: this copy has exactly the database base.`],
       ['var(--cA)',sgn(b),'From scrolls',scrollTip(k)]].map(([c,v,l,t])=>`<div style="--c:${c}" tabindex="0" data-tip="${esc(t)}"><b>${v}</b><span>${l}</span></div>`).join('')}}
-  {const ed=!x.dead&&!x.peek;const adjBtns=k=>ed&&it.base[k]?`<span class="ab"><button data-adj="${k}" data-d="-1" aria-label="Lower base ${SN[k]}" ${tot(x,k)<=0?'disabled':''}>−</button><button data-adj="${k}" data-d="1" aria-label="Raise base ${SN[k]}">+</button></span>`:'';
+  {const ed=true;const adjBtns=k=>ed&&it.base[k]?`<span class="ab"><button data-adj="${k}" data-d="-1" aria-label="Lower base ${SN[k]}" ${tot(x,k)<=0?'disabled':''}>−</button><button data-adj="${k}" data-d="1" aria-label="Raise base ${SN[k]}">+</button></span>`:'';
    $('#tlines').innerHTML=keys.map(k=>{const b=x.bonus[k]||0,ad=(x.adj||{})[k]||0;return `<li><span>${SN[k]}</span><b><span tabindex="0" data-tip="${tipFor(k)}">+${tot(x,k)}</span>${ad?` <i class="adj">base ${ad>0?'+':''}${ad}</i>`:''}${b?` <em class="${b<0?'neg':''}">(${b>0?'+':''}${b})</em>`:''}${adjBtns(k)}</b></li>`}).join('')+(ed&&!x.pv&&Object.keys(x.adj||{}).length?'<li class="rs"><button data-adjreset="1">Reset base stats</button></li>':'')||'<li><span>No stats yet</span><b>—</b></li>';}
   $('#tslots').textContent=x.dead?'Item destroyed':`Upgrades available: ${x.slots} / ${it.slots}`;
-  $('#pips').innerHTML=(x.hist.match(/../g)||[]).map(h=>h[1]==='1'?`<i class="pip" style="background:${COLS[h.charCodeAt(0)-65]}" title="passed">✓</i>`:`<i class="pip x" title="failed">✕</i>`).join('')+(x.dead?'':'<i class="pip open"></i>'.repeat(x.slots));
+  {const hs=x.hist.match(/../g)||[],cmp=S.view==='batch'&&S.compact,last=hs.length-1;
+   $('#pips').innerHTML=hs.map((h,i)=>{const nm=slotScroll(h),ok=h[1]==='1',boom=x.dead&&i===last&&!ok;const tip=esc(`${cmp?'Scroll '+(i+1):'Slot '+(i+1)}: ${nm} ${ok?'passed':boom?'destroyed the item':'failed'}${cmp&&i===0?'\n(Compact view groups copies, so slot order isn\'t kept)':''}`);
+     return ok?`<i class="pip" tabindex="0" style="background:${COLS[h.charCodeAt(0)-65]}" data-tip="${tip}" aria-label="${tip}">✓</i>`:`<i class="pip x" tabindex="0" style="--pc:${COLS[h.charCodeAt(0)-65]}" data-tip="${tip}" aria-label="${tip}">✕</i>`}).join('')+(x.dead?'':'<i class="pip open" data-tip="Unused slot"></i>'.repeat(x.slots))}
   $('#fams').innerHTML=it.fams.map((f,i)=>`<button data-fam="${i}" aria-pressed="${S.fam===i}"${t.chaos?' disabled':''}>${FAM[f].n}</button>`).join('');
   $('#tiers').innerHTML=TIERS[S.mode].map((z,i)=>{const b=bonusOf(z);const SH={watk:'ATT',matk:'MATK',wdef:'DEF',mdef:'MDEF',hp:'HP',mp:'MP',acc:'ACC',avoid:'AVOID',speed:'Speed',jump:'Jump'};const bt=b?Object.entries(b).map(([k,v])=>`+${v} ${SH[k]||SN[k]}`).join(', '):'All stats −5 to +5';return `<button data-tier="${i}" draggable="true" aria-pressed="${S.tier===i}">${scrollIcon(z.col)}<span><b>${z.n}${z.chaos||z.n.includes('%')?'':` <i class="pc">${Math.round(z.p*100)}%</i>`}</b><span>${bt}</span>${S.force[z.id]?'<span class="forced">Always passes</span>':z.b?`<span class="risk">${z.b*100}% boom</span>`:''}</span></button>`}).join('');
   $('#force').checked=!!S.force[t.id];$('#forceName').textContent=t.n;
@@ -612,8 +655,8 @@ function render(){
      selN=[...S.msel].map(k=>S.inv.get(k)).filter(g=>g&&g.it===S.item&&!g.dead&&g.slots>0).reduce((a,g)=>a+g.n,0),one=S.view==='single';
    for(const bt of $$('#tgt button')){bt.setAttribute('aria-pressed',bt.dataset.tgt===S.target);if(bt.dataset.tgt==='sel'){bt.hidden=!S.msel.size;bt.textContent=S.msel.size?`Selected (${cnt(selN)})`:'Selected'}}
    $('#allFilter').hidden=S.target!=='all';$('#jfRow').hidden=false;
-   if(one){const off=x.pv||x.dead||x.slots<=0;$('#go').disabled=off;$('#finish').disabled=off;
-     $('#go').textContent=x.dead?'Destroyed':x.slots<=0?'No slots left':'Scroll'}
+   if(one){const done=x.dead||x.slots<=0,nx=done&&!x.peek&&nextEntry(),off=x.pv||(done&&!nx);$('#go').disabled=off;
+     $('#go').textContent=nx?`Scroll next copy${nx.n>1?' ('+L(nx.n)+' left)':''}`:x.dead?'Destroyed':x.slots<=0?'No slots left':'Scroll'}
    else{const n=S.target==='all'?every:selN;$('#go').disabled=!n;$('#go').textContent=n?`Scroll ${cnt(n)} cop${n===1?'y':'ies'}`:'No copies to scroll'}}
   $('#snd').textContent=S.sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',S.sound);
   $('#rulesNote').textContent=S.mode==='classic'?'Classic World: a failed scroll eats a slot; only Chaos can destroy the item (half of its failures).':'Old school: failed scrolls eat a slot, Dark scrolls destroy the item on half their failures. White Scrolls protect the slot, not the item.';
@@ -627,10 +670,10 @@ function render(){
    $('#selJunk').disabled=$('#selNone').disabled=!n;$('#selMode').setAttribute('aria-pressed',S.selMode);$('#sortBy').value=S.sort}
   const SHOW=400;
   $('#invCount').textContent=`${L(all)} / ${L(CAP)} copies · ${L(live)} live · ${L(S.list.length)} stack${S.list.length===1?'':'s'}`;
-  $('#grid').innerHTML=S.list.length?S.list.slice(0,SHOW).map((g,gi)=>{const z=ITEMS[g.it];return `<button data-g="${gi}" aria-pressed="${g.k===S.sel}" class="${g.dead?'d':''} ${g.it!==S.item?'other':''} ${S.msel.has(g.k)?'ms':''} ${g.succ&&!g.dead&&!S.msel.has(g.k)&&g.k!==S.sel?'q':''}" style="${g.succ?'--q:'+passColor(g.succ):''}" title="${L(g.n)} × ${z.n}${g.succ?' +'+g.succ:''}${mainKey(g.it)?' · '+(mainKey(g.it)==='matk'?'Magic Attack ':'Weapon Attack ')+power(g):''}${adjSum(g)?' · base '+Object.entries(g.adj).map(([k,v])=>(v>0?'+':'')+v+' '+(k==='watk'?'ATT':'MATK')).join(', '):''}" aria-label="${g.n} copies of ${z.n} plus ${g.succ}, ${g.dead?'destroyed':g.slots+' slots left'}">${g.n>1?`<span class="c">×${cnt(g.n)}</span>`:''}${ico(z)}${g.succ?`<span class="b">+${g.succ}</span>`:''}<span class="s">${g.dead?'boom':g.slots?g.slots+' left':'done'}</span>${mainKey(g.it)&&!g.dead?`<span class="k">${power(g)}</span>`:''}${S.msel.has(g.k)?'<span class="ck">✓</span>':''}${adjSum(g)?`<span class="a ${adjSum(g)<0?'n':''}">${adjSum(g)>0?'+':''}${adjSum(g)}</span>`:''}</button>`}).join('')+(S.list.length>SHOW?`<p class="empty">Showing the first ${SHOW} of ${L(S.list.length)} stacks.</p>`:''):'<p class="empty">Empty. Add some copies to get started.</p>';
+  $('#grid').innerHTML=S.list.length?S.list.slice(0,SHOW).map((g,gi)=>{const z=ITEMS[g.it],grp=!!g.members,on=grp?g.members.includes(S.sel):g.k===S.sel,ms=grp?!on&&g.members.every(k=>S.msel.has(k)):S.msel.has(g.k);return `<button data-g="${gi}" aria-pressed="${on}" class="${g.dead?'d':''} ${g.it!==S.item?'other':''} ${ms?'ms':''} ${g.succ&&!g.dead&&!ms&&!on?'q':''}" style="${g.succ?'--q:'+passColor(g.succ):''}" title="${L(g.n)} × ${z.n}${g.succ?' +'+g.succ:''}${mainKey(g.it)?' · '+(mainKey(g.it)==='matk'?'Magic Attack ':'Weapon Attack ')+(grp&&g.lo!==g.hi?g.lo+' to '+g.hi:power(g)):''}${grp&&g.members.length>1?' · '+g.members.length+' base rolls grouped':''}${!grp&&adjSum(g)?' · base '+Object.entries(g.adj).map(([k,v])=>(v>0?'+':'')+v+' '+(k==='watk'?'ATT':'MATK')).join(', '):''}" aria-label="${g.n} copies of ${z.n} plus ${g.succ}, ${g.dead?'destroyed':g.slots+' slots left'}">${g.n>1?`<span class="c">×${cnt(g.n)}</span>`:''}${favStar(grp?g.fav:S.lockInv.has(g.k),'inv',g.k)}${ico(z)}${g.succ?`<span class="b">+${g.succ}</span>`:''}<span class="s">${g.dead?'boom':g.slots?g.slots+' left':grp&&g.lo!==g.hi&&mainKey(g.it)?g.lo+'–'+g.hi:'done'}</span>${mainKey(g.it)&&!g.dead?`<span class="k">${grp&&g.lo!==g.hi?g.hi:power(g)}</span>`:''}${ms?'<span class="ck">✓</span>':''}${!grp&&adjSum(g)?`<span class="a ${adjSum(g)<0?'n':''}">${adjSum(g)>0?'+':''}${adjSum(g)}</span>`:''}</button>`}).join('')+(S.list.length>SHOW?`<p class="empty">Showing the first ${SHOW} of ${L(S.list.length)} stacks.</p>`:''):'<p class="empty">Empty. Add some copies to get started.</p>';
   $('#blank').disabled=all>=CAP;{const n=Math.max(1,Math.floor(+$('#blankN').value||1));$('#blank').textContent=n===1?'Add 1 copy':`Add ${cnt(n)} copies`}$$('.baseSel').forEach(el=>el.hidden=!adjKeys(S.item).length);
   const s=S.ses;
-  $('#kpis').innerHTML=[[cnt(s.used),'Scrolls used'],[s.used?(s.ok/s.used*100).toFixed(s.ok/s.used<.1?1:0)+'%':'—','Success rate'],[cnt(s.made),'Copies made'],[cnt(s.junk),'Copies junked'],[cnt(s.boom),'Items destroyed'],[cnt(s.done),'Items finished'],[fmt(s.meso),'Mesos spent'],[cnt(s.white),'White Scrolls used']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#kpis').innerHTML=[[cnt(s.used),'Scrolls used'],[s.used?(s.ok/s.used*100).toFixed(s.ok/s.used<.1?1:0)+'%':'—','Success rate'],[cnt(s.made),'Copies made'],[cnt(s.junk),'Copies junked'],[cnt(s.boom),'Items destroyed'],[cnt(s.done),'Items finished'],...(S.showPrice?[[fmt(s.meso),'Mesos spent']]:[]),[cnt(s.white),'White Scrolls used']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   const n=it.slots,pf=pOf(t)**n,need=1/pOf(t);
   $('#oddsTxt').textContent=S.force[t.id]?`${scrollLabel(t)}: every scroll passes, so all ${n} slots on a clean ${it.n} pass every time.`:`${scrollLabel(t)}: on average 1 in ${need<10?need.toFixed(1):Math.round(need)} scrolls passes. Passing all ${n} slots on a clean ${it.n} is ${pf>=.01?(pf*100).toFixed(2)+'%':'1 in '+L(Math.round(1/pf))}${useWhite()?' without White Scrolls':''}.`;
   $('#log').innerHTML=S.log.length?S.log.map(l=>`<li><span class="r ${l.r}">${FXT[l.r]}</span><span>${esc(l.txt)}</span></li>`).join(''):'<li style="color:var(--mut)">Nothing scrolled yet.</li>';
@@ -641,7 +684,7 @@ function render(){
     const tipOf=e=>{const z=ITEMS[e.it],k=mainKey(e.it),fails=e.hist.length/2-e.succ,lines=[`${z.n}${e.succ?' (+'+e.succ+')':''}${e.n>1?' ×'+L(e.n):''}`];
       if(e.dead)lines.push('Destroyed');if(k)lines.push(`${SN[k]} ${tot(e,k)} = ${z.base[k]||0} base ${(e.adj[k]||0)>=0?'+':'−'}${Math.abs(e.adj[k]||0)} roll ${(e.bonus[k]||0)>=0?'+':'−'}${Math.abs(e.bonus[k]||0)} scrolls`);
       for(const q of ORDER)if(q!==k&&tot(e,q))lines.push(`${SN[q]} ${tot(e,q)}`);lines.push(`Scrolls passed ${e.succ}, failed ${fails}${e.slots&&!e.dead?', '+e.slots+' slots left':''}`);if(e.cost)lines.push(`Cost: ${fmt(Math.round(e.cost/e.n))} mesos${e.n>1?' each on average':''}`);return esc(lines.join('\n'))};
-    $('#bag').innerHTML=list.length?list.slice(0,300).map(e=>{const fails=e.hist.length/2-e.succ;return `<button data-bag="${esc(e.k)}" aria-pressed="${S.peek===e.k}" class="${e.dead?'d':e.succ&&S.peek!==e.k?'q':''}" style="${e.succ&&!e.dead?'--q:'+passColor(e.succ):''}" data-tip="${tipOf(e)}" aria-label="${esc(ITEMS[e.it].n)} plus ${e.succ}">${e.n>1?`<span class="c">×${cnt(e.n)}</span>`:''}${ico(ITEMS[e.it])}${e.succ?`<span class="b">+${e.succ}</span>`:''}${mainKey(e.it)&&!e.dead?`<span class="k">${power(e)}</span>`:''}<span class="pf">${e.dead?'<u>boom</u>':`<i>✓${e.succ}</i> <u>✗${fails}</u>`}</span></button>`}).join('')+(list.length>300?`<p class="empty">Showing 300 of ${L(list.length)} kinds.</p>`:''):'<p class="empty">Nothing yet. Finished items show up here.</p>';
+    $('#bag').innerHTML=list.length?list.slice(0,300).map(e=>{const fails=e.hist.length/2-e.succ;return `<button data-bag="${esc(e.k)}" aria-pressed="${S.peek===e.k}" class="${e.dead?'d':e.succ&&S.peek!==e.k?'q':''}" style="${e.succ&&!e.dead?'--q:'+passColor(e.succ):''}" data-tip="${tipOf(e)}" aria-label="${esc(ITEMS[e.it].n)} plus ${e.succ}">${e.n>1?`<span class="c">×${cnt(e.n)}</span>`:''}${favStar(e.lock,'bag',e.k)}${ico(ITEMS[e.it])}${e.succ?`<span class="b">+${e.succ}</span>`:''}${mainKey(e.it)&&!e.dead?`<span class="k">${power(e)}</span>`:''}<span class="pf">${e.dead?'<u>boom</u>':`<i>✓${e.succ}</i> <u>✗${fails}</u>`}</span></button>`}).join('')+(list.length>300?`<p class="empty">Showing 300 of ${L(list.length)} kinds.</p>`:''):'<p class="empty">Nothing yet. Finished items show up here.</p>';
     $('#spd').value=S.spd;const ms=SPEED_MS[S.spd];$('#spdTxt').textContent=S.spd===0?'Normal':`${ms} ms per scroll`;$('#anim').checked=S.anim}
   if(S._pk!==S.mode+'|'+S.item)renderPrices();
   if(S.view==='single'){const pr=iprice(S.item),c=x.peek?(x.cost||0)/Math.max(1,x.n):x.cost,sp=S.spent;
@@ -838,17 +881,35 @@ function simulate(){
 }
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  const fv=(e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement)||document.body).closest('[data-fav]');if(fv){e.preventDefault();const k=fv.dataset.fk;
+    if(fv.dataset.fav==='bag'){const en=S.bag.get(k);if(!en)return;en.lock=!en.lock;saveBag();msg(en.lock?`★ ${ITEMS[en.it].n}${en.succ?' +'+en.succ:''} is a favorite. It won't be cleared.`:`Removed ${ITEMS[en.it].n} from favorites.`)}
+    else if(k.startsWith('G:')){const g=S.groups&&S.groups.get(k.slice(2));if(!g)return;const on=!g.fav;for(const m of g.members)if(on)S.lockInv.add(m);else S.lockInv.delete(m);msg(on?`★ Favorited ${L(g.n)} × ${ITEMS[g.it].n}${g.succ?' +'+g.succ:''}. They can't be junked or emptied.`:'Removed them from favorites.')}
+    else{if(S.lockInv.has(k))S.lockInv.delete(k);else S.lockInv.add(k);const st=S.inv.get(k);msg(S.lockInv.has(k)?`★ Favorited ${st?L(st.n)+' × '+ITEMS[st.it].n:'this stack'}. It can't be junked or emptied.`:'Removed the stack from favorites.')}
+    render();saveSoon();return}
+  const b=(e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement)||document.body).closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.mode){S.mode=d.mode;S.tier=Math.min(S.tier,TIERS[S.mode].length-1);S.white=false;stopAuto();renderPrices();$('#bars').innerHTML=''}
   else if(d.view){stopAuto();S.view=d.view;renderPrices();$('#fx').className='';msg(d.view==='single'?'Pick a scroll and press Scroll. Hold Space to auto-scroll.':'Add copies, pick a scroll and press Scroll to scroll every copy.')}
   else if(d.item){stopAuto();S.peek=null;stashOne();S.item=+d.item;S.fam=0;S.sel='';S.one=null;$('#bars').innerHTML='';ensure();if(S.view==='single')msg(`Drag a scroll onto the ${item().n} to use it.`);else if(!S.sel)msg(`Press Add to put a ${item().n} in your inventory.`)}
-  else if(b.id==='newOne'){stopAuto();S.peek=null;stashOne();S.one=null;msg(`A fresh ${item().n} with all its slots.`)}
-  else if((d.adj||d.adjreset)&&S.view==='single'){const x=oneCopy();if(x.dead)return;if(d.adjreset)x.adj={};else{const k=d.adj;if(tot(x,k)+(+d.d)<0)return;const v=(x.adj[k]||0)+(+d.d);if(v)x.adj[k]=v;else delete x.adj[k]}}
+  else if(b.id==='unfavBag'){let n=0;for(const e of S.bag.values())if(e.lock){e.lock=false;n++}if(S.one)S.one.fav=false;saveBag();msg(`Removed ${L(n)} item${n===1?'':'s'} from favorites.`)}
+  else if(b.id==='unfavInv'){const n=S.lockInv.size;S.lockInv.clear();msg(`Removed ${L(n)} stack${n===1?'':'s'} from favorites.`)}
+  else if(b.id==='dupOne'){stopAuto();const e=peekEntry();
+    if(e){const c=(e.cost||0)/e.n;e.n++;e.cost=(e.cost||0)+c;saveBag();msg(`Duplicated. You now have ${L(e.n)} of this ${ITEMS[e.it].n}.`)}
+    else{const x=oneCopy();if(!x.hist&&!Object.keys(x.adj||{}).length){msg('Scroll this item first, then duplicate it to save a copy.');return}
+      const y=cl(x),k=bagKey(y),f=S.bag.get(k);S.bagSeq++;if(f){f.n++;f.t=S.bagSeq;f.cost=(f.cost||0)+(x.cost||0);if(x.fav)f.lock=true}else S.bag.set(k,{...y,k,n:1,t:S.bagSeq,cost:x.cost||0,lock:!!x.fav});saveBag();
+      msg(`Saved a copy to Scrolled items. Keep going on this one, or click the copy to go back to it.`)}}
+  else if(b.id==='dupStack'){stopAuto();const st=sel();if(!st){msg('Select a stack first, then press Duplicate.');return}const want=Math.max(1,Math.floor(+$('#blankN').value||1)),n=Math.min(want,room());if(n<1){msg('The inventory is full.');return}st.n+=n;S.ses.made+=n;msg(`Added ${L(n)} cop${n===1?'y':'ies'} of this stack (now ${L(st.n)}).${n<want?' The inventory is full.':''}`)}
+  else if(b.id==='newOne'){stopAuto();S.peek=null;stashOne();S.one=null;S.srcKey=null;msg(`A fresh ${item().n} with all its slots.`)}
+  else if((d.adj||d.adjreset)&&S.view==='single'&&peekEntry()){if(!adjPeek(d))return}
+  else if((d.adj||d.adjreset)&&S.view==='single'){const x=oneCopy();if(d.adjreset)x.adj={};else{const k=d.adj;if(tot(x,k)+(+d.d)<0)return;const v=(x.adj[k]||0)+(+d.d);if(v)x.adj[k]=v;else delete x.adj[k]}}
   else if(d.adj||d.adjreset){let x=sel(),added=false;
     if(!x){if(d.adjreset||room()<1)return;x={...blank(S.item),k:'',n:0};added=true}
     if(x.dead)return;stopAuto();const y=cl(x);
     if(d.adjreset)y.adj={};else{const k=d.adj,v=(y.adj[k]||0)+(+d.d);if(tot(x,k)+(+d.d)<0)return;if(v)y.adj[k]=v;else delete y.adj[k]}
-    if(added)S.ses.made++;else take(x.k,1);S.sel=addTo(y,1);msg(added?`Added a ${item().n} with base ${SN[d.adj]} ${tot(y,d.adj)}.`:d.adjreset?'Base stats reset to the database values.':`Base ${SN[d.adj]} is now ${tot(y,d.adj)}${x.n>1?' (this copy was taken out of its stack)':''}.`)}
+    const fav=!added&&S.lockInv.has(x.k);if(added)S.ses.made++;else{take(x.k,1);if(!S.inv.has(x.k))S.lockInv.delete(x.k)}S.sel=addTo(y,1);if(fav)S.lockInv.add(S.sel);msg(added?`Added a ${item().n} with base ${SN[d.adj]} ${tot(y,d.adj)}.`:d.adjreset?'Base stats reset to the database values.':`Base ${SN[d.adj]} is now ${tot(y,d.adj)}${x.n>1?' (this copy was taken out of its stack)':''}.`)}
+  else if(d.g!==undefined&&S.list[+d.g]&&S.list[+d.g].members){stopAuto();const gi=+d.g,g=S.list[gi];
+    if(e.shiftKey&&S.lastG!=null){const [a,c]=[Math.min(S.lastG,gi),Math.max(S.lastG,gi)];for(let i=a;i<=c;i++)if(S.list[i])for(const k of S.list[i].members)S.msel.add(k);S.target='sel'}
+    else if(S.selMode||e.ctrlKey||e.metaKey){const all=g.members.every(k=>S.msel.has(k));for(const k of g.members)if(all)S.msel.delete(k);else S.msel.add(k);S.lastG=gi;S.target=S.msel.size?'sel':'one'}
+    else{select(g.rep);S.msel=new Set(g.members);S.target='sel';S.lastG=gi;msg(`Selected ${L(g.n)} ${ITEMS[g.it].n}${g.succ?' +'+g.succ:''}${g.members.length>1?` across ${g.members.length} base rolls`:''}. Scroll, junk or favorite them together.`)}}
   else if(d.g!==undefined){stopAuto();const gi=+d.g,g=S.list[gi];if(!g)return;
     if(e.shiftKey&&S.lastG!=null){const [a,c]=[Math.min(S.lastG,gi),Math.max(S.lastG,gi)];for(let i=a;i<=c;i++)if(S.list[i])S.msel.add(S.list[i].k);S.target='sel'}
     else if(S.selMode||e.ctrlKey||e.metaKey){if(S.msel.has(g.k))S.msel.delete(g.k);else S.msel.add(g.k);S.lastG=gi;S.target=S.msel.size?'sel':'one'}
@@ -857,7 +918,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='selAll'){for(const g of S.list)if(g.it===S.item&&!g.dead)S.msel.add(g.k);if(S.msel.size)S.target='sel';msg(`Selected every live ${item().n} stack.`)}
   else if(b.id==='selNone'){S.msel.clear()}
   else if(b.id==='selJunk'){stopAuto();let n=0;for(const k of S.msel){const g=S.inv.get(k);if(g){n+=g.n;S.inv.delete(k)}}S.ses.junk+=n;S.msel.clear();msg(`Junked ${L(n)} selected cop${n===1?'y':'ies'}.`)}
-  else if(b.id==='go'&&S.view==='single'){if(S.peek&&!takePeek())return;return doOne()}
+  else if(b.id==='go'&&S.view==='single'){if(S.peek&&!takePeek())return;{const x=oneCopy();if((x.dead||x.slots<=0)&&nextEntry()){bagPut(x);S.one=null;pullNext()}}return doOne()}
   else if(b.id==='go'&&S.target==='sel'){stopAuto();const tg=[...S.msel].map(k=>S.inv.get(k)).filter(g=>g&&g.it===S.item&&!g.dead&&g.slots>0);
     if(!tg.length){msg(`None of the selected stacks are live ${item().n} copies with slots left.`);render();return}
     S.msel=scrollStacks(tg);render();return}
@@ -870,16 +931,17 @@ document.addEventListener('click',e=>{
   else if(b.id==='newc'){stopAuto();if(addCopy()){S.ses.made++;msg(`Added a fresh ${item().n} with all its slots.`)}}
   else if(b.id==='blank')return makeBlank();
   else if(b.id==='all')return scrollAll();
-  else if(b.id==='junk'){stopAuto();const s=sel();if(s){take(s.k,1);S.ses.junk++;msg('Junked one copy.')}}
-  else if(b.id==='junkStack'){stopAuto();const s=sel();if(s){S.inv.delete(s.k);S.ses.junk+=s.n;msg(`Junked a stack of ${L(s.n)}.`)}}
-  else if(b.id==='junkDead'){let n=0;for(const s of [...S.inv.values()])if(s.dead){n+=s.n;S.inv.delete(s.k)}S.ses.junk+=n;msg(`Junked ${L(n)} destroyed item${n===1?'':'s'}.`)}
-  else if(b.id==='junkClean'){let n=0;for(const s of [...S.inv.values()])if(!s.dead&&s.hist===''){n+=s.n;S.inv.delete(s.k)}S.ses.junk+=n;msg(`Junked ${L(n)} unscrolled cop${n===1?'y':'ies'}.`)}
+  else if(b.id==='junk'){stopAuto();const s=sel();if(s&&S.lockInv.has(s.k)){msg('That stack is a favorite. Click its ★ to unfavorite it first.');return}if(s){take(s.k,1);S.ses.junk++;msg('Junked one copy.')}}
+  else if(b.id==='junkStack'&&S.compact&&S.msel.size>1){stopAuto();let n=0,f=0;for(const k of [...S.msel]){const st=S.inv.get(k);if(!st)continue;if(S.lockInv.has(k)){f+=st.n;continue}n+=st.n;S.inv.delete(k);S.msel.delete(k)}S.ses.junk+=n;if(!S.inv.has(S.sel))S.sel='';msg(`Junked ${L(n)} cop${n===1?'y':'ies'}.${f?` Kept ${L(f)} favorites.`:''}`)}
+  else if(b.id==='junkStack'){stopAuto();const s=sel();if(s&&S.lockInv.has(s.k)){msg('That stack is a favorite. Click its ★ to unfavorite it first.');return}if(s){S.inv.delete(s.k);S.ses.junk+=s.n;msg(`Junked a stack of ${L(s.n)}.`)}}
+  else if(b.id==='junkDead'){let n=0;for(const s of [...S.inv.values()])if(s.dead&&!S.lockInv.has(s.k)){n+=s.n;S.inv.delete(s.k)}S.ses.junk+=n;msg(`Junked ${L(n)} destroyed item${n===1?'':'s'}.`)}
+  else if(b.id==='junkClean'){let n=0;for(const s of [...S.inv.values()])if(!s.dead&&s.hist===''&&!S.lockInv.has(s.k)){n+=s.n;S.inv.delete(s.k)}S.ses.junk+=n;msg(`Junked ${L(n)} unscrolled cop${n===1?'y':'ies'}.`)}
   else if(b.id==='clearInv'&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Click again to empty';clearTimeout(S.armT);S.armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Empty inventory'},3000);return}
-  else if(b.id==='clearInv'){clearTimeout(S.armT);b.classList.remove('arm');b.textContent='Empty inventory';stopAuto();S.ses.junk+=total();S.inv.clear();S.sel='';msg('Inventory emptied.')}
+  else if(b.id==='clearInv'){clearTimeout(S.armT);b.classList.remove('arm');b.textContent='Empty inventory';stopAuto();let kept=0;for(const st of [...S.inv.values()]){if(S.lockInv.has(st.k))kept+=st.n;else{S.ses.junk+=st.n;S.inv.delete(st.k)}}if(!S.inv.has(S.sel))S.sel='';msg(kept?`Inventory emptied. Kept ${L(kept)} favorite cop${kept===1?'y':'ies'}.`:'Inventory emptied.')}
   else if(b.id==='snd'){S.sound=!S.sound}
   else if(d.bag){stopAuto();const e=S.bag.get(d.bag);if(!e)return;if(S.peek===d.bag){S.peek=null;msg('Back to your current item.')}else{S.peek=d.bag;msg(e.slots&&!e.dead?`Viewing a scrolled ${ITEMS[e.it].n}. Scroll it to keep going on it, or click it again to go back.`:`Viewing a scrolled ${ITEMS[e.it].n}. Click it again, or press New item, to go back.`)}}
   else if(b.id==='bagClear'&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Click again to clear';clearTimeout(S.armB);S.armB=setTimeout(()=>{b.classList.remove('arm');b.textContent='Clear'},3000);return}
-  else if(b.id==='bagClear'){clearTimeout(S.armB);b.classList.remove('arm');b.textContent='Clear';S.bag.clear();msg('Scrolled items cleared.')}
+  else if(b.id==='bagClear'){clearTimeout(S.armB);b.classList.remove('arm');b.textContent='Clear';let kept=0;for(const e of [...S.bag.values()]){if(e.lock)kept+=e.n;else S.bag.delete(e.k)}if(S.peek&&!S.bag.has(S.peek))S.peek=null;msg(kept?`Scrolled items cleared. Kept ${L(kept)} favorite${kept===1?'':'s'}.`:'Scrolled items cleared.')}
   else if(b.id==='costReset'){S.spent={items:0,scrolls:0,count:0};msg('Cost totals reset.')}
   else if(b.id==='optimize'){runOptimizer();return}
   else if(b.id==='clear'){S.ses=newSes();S.log=[];S.best={}}
@@ -887,32 +949,36 @@ document.addEventListener('click',e=>{
   else return;
   render();
 });
-$('#autoJunk').addEventListener('change',e=>{S.autoJunk=e.target.checked;if(S.autoJunk){let n=0;for(const s of [...S.inv.values()])if(s.dead){n+=s.n;S.inv.delete(s.k)}if(n){S.ses.junk+=n;msg(`Junked ${L(n)} destroyed item${n===1?'':'s'}.`)}}render()});
-$('#allFilter').addEventListener('change',()=>render());$('#spd').addEventListener('input',e=>{S.spd=+e.target.value;render()});$('#anim').addEventListener('change',e=>{S.anim=e.target.checked;if(!S.anim){stopEnchant();$('#fx').className='';$('#stage').classList.remove('shake','glow')}render()});$('#bagSort').addEventListener('change',()=>render());$('#bagDead').addEventListener('change',()=>render());$('#blankN').addEventListener('input',()=>render());$('#junkFails').addEventListener('change',()=>render());
+$('#autoJunk').addEventListener('change',e=>{S.autoJunk=e.target.checked;if(S.autoJunk){let n=0;for(const s of [...S.inv.values()])if(s.dead&&!S.lockInv.has(s.k)){n+=s.n;S.inv.delete(s.k)}if(n){S.ses.junk+=n;msg(`Junked ${L(n)} destroyed item${n===1?'':'s'}.`)}}render()});
+$('#allFilter').addEventListener('change',()=>render());$('#spd').addEventListener('input',e=>{S.spd=+e.target.value;render()});$('#compact').checked=S.compact;$('#compact').addEventListener('change',e=>{S.compact=e.target.checked;
+  if(S.compact){const old=[...S.inv.values()],lock=new Set();let ns='';S.inv.clear();for(const st of old){const k=addTo(st,st.n);if(S.lockInv.has(st.k))lock.add(k);if(S.sel===st.k)ns=k}S.lockInv=lock;S.sel=ns;S.msel.clear();const tiles=new Set([...S.inv.values()].map(x=>x.it+'|'+x.succ+'|'+x.slots+'|'+(x.dead?1:0))).size;msg(`Compact view on: ${L(old.length)} stacks now show as ${L(tiles)} tiles, one per number of passed scrolls.`)}
+  else msg('Compact view off. New scrolls keep their slot order again.');render();saveSoon()});
+$('#contNext').checked=S.contNext;$('#contNext').addEventListener('change',e=>{S.contNext=e.target.checked;render();saveSoon()});
+$('#anim').addEventListener('change',e=>{S.anim=e.target.checked;if(!S.anim){stopEnchant();$('#fx').className='';$('#stage').classList.remove('shake','glow')}render()});$('#bagSort').addEventListener('change',()=>render());$('#bagDead').addEventListener('change',()=>render());$('#blankN').addEventListener('input',()=>render());$('#junkFails').addEventListener('change',()=>render());
 $('#sortBy').addEventListener('change',e=>{S.sort=e.target.value;render()});
 $('#force').addEventListener('change',e=>{const t=tier();if(e.target.checked)S.force[t.id]=true;else delete S.force[t.id];$('#bars').innerHTML='';msg(e.target.checked?`${t.n} scrolls now always pass.`:`${t.n} scrolls are back to ${Math.round(t.p*100)}%.`);render()});
 $('#white').addEventListener('change',e=>{S.white=e.target.checked;render()});
 
-document.addEventListener('input',e=>{const el=e.target;if(el.dataset.price){S.prices[el.dataset.price]=Math.max(0,+el.value||0);for(const o of $$(`input[data-price="${el.dataset.price}"]`))if(o!==el)o.value=el.value;render()}
+document.addEventListener('input',e=>{const el=e.target;if(!el||el.nodeType!==1||!el.dataset)return;if(el.dataset.price){S.prices[el.dataset.price]=Math.max(0,+el.value||0);for(const o of $$(`input[data-price="${el.dataset.price}"]`))if(o!==el)o.value=el.value;render()}
   else if(el.dataset.iprice){S.iprice[ITEMS[S.item].mid]=Math.max(0,+el.value||0);for(const o of $$('input[data-iprice]'))if(o!==el)o.value=el.value;render()}
   else if(el.classList.contains('budgetIn')){S.budget=Math.max(0,+el.value||0);for(const o of $$('.budgetIn'))if(o!==el)o.value=el.value;render()}
   else if(el.id==='planObj'){try{localStorage.setItem('mssObj',el.value)}catch(e){}if($('#planOut').innerHTML)runOptimizer()}
   else if(el.id==='goalN'){S.goal=Math.max(1,Math.floor(+el.value||1));render()}else if(el.id==='affP'){S.affP=Math.min(100,Math.max(1,+el.value||10));render()}
   else if(el.id==='preP'){S.preP=Math.max(0,+el.value||0);render()}else if(el.id==='affScroll'){const t=tenTier();S.prices[t.id]=Math.max(0,+el.value||0);for(const o of $$(`input[data-price="${t.id}"]`))o.value=el.value;render()}});
 // hold Space to auto-scroll (single item tab)
-document.addEventListener('keydown',e=>{if(e.code!=='Space'||S.view!=='single'||e.target.matches('select,textarea,input:not([type=checkbox]):not([type=range])'))return;e.preventDefault();const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();if(!e.repeat)autoStart(true)},true);
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||S.view!=='single'||(e.target&&e.target.nodeType===1?e.target:document.body).matches('select,textarea,input:not([type=checkbox]):not([type=range])'))return;e.preventDefault();const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur();if(!e.repeat)autoStart(true)},true);
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&S.spaceAuto){e.preventDefault();stopAuto();render()}},true);
 addEventListener('blur',()=>{if(S.spaceAuto){stopAuto();render()}});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),m={s:'#go',n:S.view==='single'?'#newOne':'#blank',j:'#junk'}[k];if(m){const el=$(m);if(el.offsetParent&&!el.disabled)el.click()}});
+document.addEventListener('keydown',e=>{if((e.target&&e.target.nodeType===1?e.target:document.body).matches('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),m={s:'#go',n:S.view==='single'?'#newOne':'#blank',j:'#junk'}[k];if(m){const el=$(m);if(el.offsetParent&&!el.disabled)el.click()}});
 // drag a scroll card onto the item to use it
 {const tip=$('#tip');let dragT=null;const B=document.body;
  window.dragDone=()=>{if(B.classList.contains('cue')){B.classList.remove('cue');try{localStorage.setItem('mssDragged','1')}catch(e){}}};
- $('#tiers').addEventListener('dragstart',e=>{const b=e.target.closest('[data-tier]');if(!b)return;B.classList.add('dragging');dragT=+b.dataset.tier;e.dataTransfer.setData('text/plain',String(dragT));e.dataTransfer.effectAllowed='copy'});
+ $('#tiers').addEventListener('dragstart',e=>{const b=(e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement)||document.body).closest('[data-tier]');if(!b)return;B.classList.add('dragging');dragT=+b.dataset.tier;e.dataTransfer.setData('text/plain',String(dragT));e.dataTransfer.effectAllowed='copy'});
  $('#tiers').addEventListener('dragend',()=>{B.classList.remove('dragging');dragT=null;tip.classList.remove('drop')});
  tip.addEventListener('dragover',e=>{if(dragT==null)return;e.preventDefault();e.dataTransfer.dropEffect='copy';tip.classList.add('drop')});
  tip.addEventListener('dragleave',e=>{if(!tip.contains(e.relatedTarget))tip.classList.remove('drop')});
  let tt=null;
- $('#tiers').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('[data-tier]');if(b)tt={i:+b.dataset.tier,x:e.clientX,y:e.clientY,g:null}});
+ $('#tiers').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=(e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement)||document.body).closest('[data-tier]');if(b)tt={i:+b.dataset.tier,x:e.clientX,y:e.clientY,g:null}});
  window.addEventListener('pointermove',e=>{if(!tt)return;if(!tt.g&&Math.hypot(e.clientX-tt.x,e.clientY-tt.y)>12){tt.g=document.createElement('div');tt.g.className='ghost';B.classList.add('dragging');tt.g.innerHTML=scrollIcon(TIERS[S.mode][tt.i].col);document.body.appendChild(tt.g)}
    if(tt.g){e.preventDefault();tt.g.style.left=e.clientX+'px';tt.g.style.top=e.clientY+'px';const r=tip.getBoundingClientRect();tip.classList.toggle('drop',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)}},{passive:false});
  window.addEventListener('pointerup',e=>{if(!tt)return;const t0=tt;tt=null;if(!t0.g)return;t0.g.remove();B.classList.remove('dragging');const over=tip.classList.contains('drop');tip.classList.remove('drop');if(over){stopAuto();dragDone();S.tier=t0.i;render();$('#go').click()}});
@@ -920,6 +986,9 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.m
 
 if(!ITEMS[S.item])S.item=BYMID.get(551)??0;
 renderPrices();render();
+function applyPrice(){document.body.classList.toggle('noprice',!S.showPrice);$('#priceTog').checked=!!S.showPrice}
+$('#priceTog').addEventListener('change',e=>{S.showPrice=e.target.checked;applyPrice();if(S.showPrice)$('#pricesBox').open=true;render();saveSoon()});
+applyPrice();
 }
 </script>
 </body>
